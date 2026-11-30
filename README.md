@@ -1,97 +1,78 @@
-# World of Codecraft
+# Thousand Sunny
 
-A high-fantasy layout for [Herdr](https://herdr.dev). Your coding agents become heroes
-in Valbrume, a village drawn in isometric pixel art, built around one big terminal.
+A One Piece layout for [Herdr](https://herdr.dev). Each coding agent is a pirate crew sailing the Grand
+Line, its ship drawn on an isometric pixel-art sea map, its captain on a wanted poster.
 
-![World of Codecraft](preview.png)
+![The sea map by day](docs/map-day.png)
+![The sea map by night](docs/map-night.png)
 
-- **Every agent is a hero.** Its class comes from the program it runs: Claude Code is a
-  Mage at the tower, Codex an Artificer at the forge, Gemini a Priest at the temple,
-  OpenCode a Ranger at the barn, and so on. Its race and name come from its terminal.
-- **The village shows what each hero is doing.** A hero who needs you raises a flashing
-  `!`. A hero who has finished shows a golden `?`. Idle heroes sit around the campfire.
-- **With the optional activity integration, heroes act out the work itself.** A hero
-  reading code scouts at the forest edge under circling ravens. Editing code or running
-  commands, it fights a creature (imp, wolf, goblin, boar, rust golem, spectre), one blow per successful edit; a
-  task full of failures brings a troll boss. Tests are a training dummy, a commit gets a wax
-  seal, a push sends a carrier pigeon, compaction is meditation, and every subagent is a
-  wisp.
-- **The village lives on its own.** Villagers walk the road, hens peck by the barn, a cat
-  naps at the tavern, fish leap in the river, a stag comes out at dawn, and a guard with a
-  lantern walks the night.
-- **An immersive mode** (header button or ctrl-shift-i), in the same layout, swaps the village and the
-  terminal: the village fills the window at the same resolution, on a map three times taller with a forest to the north and fields and
-  groves to the south, and you drag it to look around.
-- **Spaces are districts and tabs are quests,** on the left, with heraldic banners.
-- **Days and nights** follow your clock, with lit windows, a glowing forge and smoking
-  chimneys.
-- **French or English,** picked from your system language.
-- **An « Animations » switch** under the minimap turns everything to still images when you
-  want to save CPU.
-- **A warm terminal theme**: dark oak background, parchment text and a gold cursor. The text size is
-  yours: the layout leaves it to Herdr's settings.
+- **Every agent is a crew.** The Straw Hats on the Thousand Sunny, Shanks on the Red Force, Big Mom,
+  Kaido, Blackbeard, Whitebeard, Law's Polar Tang, Kid, Buggy and Mihawk's coffin boat. Each agent gets its
+  own crew while free ones remain. Plain shells are Marine patrol ships guarding the Red Line.
+- **The map shows what each crew is doing.** A crew that needs you flashes a red `!`, one that has
+  finished shows a gold `?`. Idle crews lie at anchor at Sabaody.
+- **With the Claude Code hook, ships act out the work.** Reading and searching: they sail to Ohara's
+  library tree. Editing or running commands: they fight a Sea King, a Kraken or a Marine warship in the
+  open sea, one cannon hit per successful edit; a task full of failures brings an Admiral's flagship.
+  Tests are cannon practice at a buoy off Kuraigana, compaction is a rest on Skypiea's clouds, a commit
+  is logged, a push sends a News Coo flying, and each subagent is a small companion.
+- **The sea lives on its own.** A merchant ship sails by day, a Marine patrol with a lantern by night,
+  gulls circle the islands, fish leap, and a whale surfaces at dawn.
+- **The board is a corkboard of wanted posters**, one per agent, grouped by island (space). Bounties
+  start at each captain's and grow by ฿1,000,000 per successful edit.
+- **Immersive mode** (header button or ctrl-shift-i) swaps the map and the terminal.
+- **Days and nights** follow your clock. French or English, picked from your system language.
+
+| Wanted board | Immersive mode |
+|---|---|
+| ![Wanted posters](docs/board.png) | ![Immersive mode](docs/immersive.png) |
 
 ## Install
 
-Ask your agent to add `herdr.dev/layouts/kevinpardo/thousand-sunny`, or:
-
 ```sh
-git clone https://github.com/kevinpardo/thousand-sunny
+git clone https://github.com/khsn0w/thousand-sunny
 cd thousand-sunny
 tools/install.sh                  # copies the layout, theme and mod into ~/.config/herdr-app
 herdr-app do layout.switch '{"name":"Thousand-Sunny"}'
 ```
 
-Then merge `mods/thousand-sunny/KEYS.json` into your `keys.json`: `ctrl-shift-i`
-switches the immersive mode, `ctrl-shift-j` toggles the village and `ctrl-shift-b` toggles
-the left column. Run `tools/install.sh`
-again after a `git pull`. It installs real files, not symlinks: Herdr loads images and
-reloads mods only from real files inside its home.
+Then merge `mods/thousand-sunny/KEYS.json` into your `keys.json`: `ctrl-shift-i` switches the immersive
+mode, `ctrl-shift-j` toggles the map and `ctrl-shift-b` toggles the board. Run `tools/install.sh` again
+after a `git pull`: it installs real files, since Herdr loads images only from real files in its home.
 
 ### Activity scenes (optional)
 
-The scenes need each agent to say what it is doing. Two small integrations write that to
-`~/.local/state/thousand-sunny/<terminal>.json`:
+The scenes need each agent to say what it is doing. `tools/install.sh --integrations` links a Claude Code
+hook (`~/.claude/hooks/sunny-activity.py`) and an OpenCode plugin. Register the hook in
+`~/.claude/settings.json` for `UserPromptSubmit`, `PreToolUse`, `PostToolUse`, `PostToolUseFailure`,
+`PreCompact`, `SubagentStart`, `SubagentStop`, `Stop`, `SessionStart` and `SessionEnd`, each as:
 
-```sh
-tools/install.sh --integrations
+```json
+{ "hooks": [{ "type": "command", "command": "python3 \"$HOME/.claude/hooks/sunny-activity.py\" 2>/dev/null || true", "timeout": 5 }] }
 ```
 
-- **OpenCode:** the plugin is linked into `~/.config/opencode/plugins/` and loads at the
-  next start.
-- **Claude Code:** the hook is linked to `~/.claude/hooks/sunny-activity.py`. Register it
-  in `~/.claude/settings.json` for these events: `UserPromptSubmit`, `PreToolUse`,
-  `PostToolUse`, `PostToolUseFailure`, `PreCompact`, `SubagentStart`, `SubagentStop`,
-  `Stop`, `SessionStart`, `SessionEnd`. Each entry looks like this:
+The hook answers `{"async": true}` at once, never slows Claude down, and does nothing outside Herdr. It
+writes to `~/.local/state/thousand-sunny/`. The mod makes no network calls.
 
-  ```json
-  { "hooks": [{ "type": "command", "command": "python3 \"$HOME/.claude/hooks/sunny-activity.py\" 2>/dev/null || true", "timeout": 5 }] }
-  ```
+## Rebuilding the art
 
-  The hook answers `{"async": true}` at once, so it never slows Claude down, and does
-  nothing outside Herdr.
+All of the map, ships, foes, captains and interface are drawn by code:
 
-## Language
+```sh
+python3 -m venv tools/.venv && tools/.venv/bin/pip install numpy scipy pillow
+tools/build_art.sh                # about 40 seconds
+```
 
-The interface is in French when your system language is French, and in English otherwise.
-To force one, start Herdr with `SUNNY_LANG=fr` or `SUNNY_LANG=en`.
-
-## What it reads and runs
-
-- The activity files above, if the integrations are installed.
-- The Claude quota files of the author's two-account setup, cduo
-  (`~/.local/state/claude-duo/quota-{A,B}.json`), only if they exist. They add the gold
-  and wood gauges, the treasury and the fair; otherwise those stay hidden.
-- Once per start, `sh` to read your system language.
-
-The mod makes no network calls.
+- `tools/ui.py`: rope frames, planks, wanted posters, the title lettering.
+- `tools/village-art/`: World of Codecraft's voxel engine. `islands.py` models the Red Line and the
+  islands, `sea.py` paints the sea and bakes the map, `ships.py` the ships, `foes.py` the foes and sea life.
+- `tools/art/crew.py`: the captains' portraits.
 
 ## Credits
 
-Code and art by Kevin Pardo, MIT licensed. The heroes, creatures and villagers were made
-with AI image generation, then cut, animated and graded by hand; the sources and the
-scripts that rebuild the art are in `tools/`. The fonts are Cinzel, Alegreya Sans,
-Jacquard 24 and Jersey 15, all under the SIL Open Font License.
+Forked from [World of Codecraft](https://github.com/kevinpardo/world-of-codecraft) by Kevin Pardo (MIT):
+its Herdr mod, scene engine and voxel art engine. Fonts: Cinzel, Alegreya Sans, Jacquard 24 and Jersey 15
+(SIL Open Font License).
 
-World of Codecraft is an original work and a playful nod to the MMOs we grew up with.
-It is not affiliated with or endorsed by any game publisher.
+**Unofficial, non-commercial fan project.** One Piece, its characters, ships and places belong to Eiichiro
+Oda, Shueisha and Toei Animation. This project is not affiliated with or endorsed by them.

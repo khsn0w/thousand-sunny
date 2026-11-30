@@ -8,7 +8,7 @@ if git ls-files | grep -E "$OLD"; then
   echo "old names in file paths (above)" >&2
   exit 1
 fi
-if git grep -nI -E "$OLD" -- . ':!.claude' ':!tools/check_names.sh'; then
+if git grep -nI -E "$OLD" -- . ':!.claude' ':!tools/check_names.sh' | grep -v 'github.com/kevinpardo/world-of-codecraft'; then
   echo "old names in file contents (above)" >&2
   exit 1
 fi

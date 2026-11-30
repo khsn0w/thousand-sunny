@@ -71,7 +71,7 @@ export default class Tableau {
     const loose = sp.tabs.filter((tb) => (!tb.settled || tb.active) && !crewTabs.has(tb.id));
     return v_flex().flex_none()
       .child(this.sign(sp, d, crews.length))
-      .when(crews.length > 0, (e) => e.child(div().flex().flex_wrap().gap(6).px(4).pt(6)
+      .when(crews.length > 0, (e) => e.child(div().flex().flex_wrap().gap(4).px(1).pt(6)
         .children(crews.map((a) => this.poster(a, a.address === focusedAddr)))))
       .when(loose.length > 0, (e) => e.child(div().flex().flex_wrap().gap(4).px(4).pt(5)
         .children(loose.map((tb) => this.slip(sp, tb)))));
