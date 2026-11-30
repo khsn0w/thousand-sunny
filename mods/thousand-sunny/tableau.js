@@ -28,7 +28,7 @@ export default class Tableau {
     cx.spawn(async (cx) => {
       try {
         const list = JSON.parse((await readTextFile(`${home()}/.config/herdr-app/${POSTERS}/index.json`)) ?? "[]");
-        for (const f of list) this.real.set(f.replace(/\.(png|jpg)$/i, ""), f);
+        for (const f of list) this.real.set(f.split(".")[0].toLowerCase(), f);
         if (this.real.size) cx.notify();
       } catch {}
     });
