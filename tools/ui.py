@@ -19,7 +19,7 @@ from scipy import ndimage
 from PIL import Image, ImageDraw
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, '..', 'art', 'ui')
+OUT = os.path.join(HERE, '..', 'mods', 'thousand-sunny', 'art', 'ui')
 HEROES = os.environ.get('HEROES', '')
 os.makedirs(OUT, exist_ok=True)
 
@@ -79,18 +79,20 @@ def mat(name, *a, **k):
 
 mat('wood', '#6b3f26', tex='grain', hs=24, bias=-0.6, amp=0.7)
 mat('wooddk', '#4f2e1e', tex='grain', hs=24, bias=-0.4, amp=0.6)
-mat('iron', '#58546a', tex='iron', spec=2.2, hs=16, bias=-0.3)
-mat('irondk', '#3f3c4c', tex='iron', spec=1.0, hs=14)
-mat('gold', '#e0a32a', tex='gold', spec=2.2, hs=30, light=1.30)
-mat('leather', '#4a2c22', tex='leather', hs=20, bias=-0.2, amp=0.25)
+mat('iron', '#4c5a66', tex='iron', spec=2.2, hs=16, bias=-0.3)
+mat('irondk', '#33404c', tex='iron', spec=1.0, hs=14)
+mat('gold', '#d39a34', tex='gold', spec=2.4, hs=28, light=1.32)
+mat('leather', '#4a3222', tex='leather', hs=20, bias=-0.2, amp=0.25)
+mat('straw', '#f0c64a', tex='cloth', hs=24, light=1.3)
+mat('ribbon', '#c8262e', tex='cloth', hs=20)
 mat('parch', '#e8d6b0', tex='parch', hs=16)
 mat('lacquer', '#8e2a2a', tex='iron', spec=1.4, hs=26)
 mat('steel', '#4c4a62', tex='iron', spec=2.0, hs=16)
-mat('enamel', '#2b2230', flat=True)
+mat('enamel', '#1c2a3e', flat=True)
 mat('vellum', '#e9dcbc', flat=True)
 mat('bone', '#efe2c0', spec=1.2, hs=18)
-mat('void', '#241c2c', tex='none', hs=10)
-GEM = {'working': '#3fcf5a', 'blocked': '#e8343a', 'done': '#f2b62a', 'idle': '#a9a1c4', 'sapphire': '#3f72e0', 'amethyst': '#9a55e8'}
+mat('void', '#16243a', tex='none', hs=10)
+GEM = {'working': '#3fcf5a', 'blocked': '#e8343a', 'done': '#f2b62a', 'idle': '#a9a1c4', 'sapphire': '#2f8fd8', 'amethyst': '#2fb8b0'}
 for k, v in GEM.items(): mat('gem-' + k, v, spec=3.0, hs=26, light=1.38, dark=0.22)
 CLOTH = ["#7a1f2b", "#2f4a7a", "#2f6b4a", "#6b3a8a", "#8a5a1f", "#1f6b6b", "#8a2f5a", "#4a5a2f"]  # kit.js COLORS
 for i, c in enumerate(CLOTH): mat(f'cloth{i}', c, tex='cloth', hs=26, light=1.4, bias=0.25)
@@ -622,16 +624,13 @@ def icons():
     for x in (4, 18):
         for y in (2.5, 24.5): stud(cv, x, y, 1.2, 'gold', 3.2)
     save(render(cv), 'ic-sablier')
-    # heroes: a winged helm, 26 x 22
+    # crew: a straw hat with a red band, 26 x 22
     cv = Cv(26, 22)
-    helm = sup(lambda d, k: (d.pieslice([5 * k, 2 * k, 21 * k, 22 * k], 180, 360, fill=255), d.rectangle([5 * k, 12 * k, 21 * k, 20 * k], fill=255)), 26, 22)
-    slit = sup(lambda d, k: (d.rectangle([8 * k, 11 * k, 18 * k, 13 * k], fill=255), d.rectangle([12 * k, 13 * k, 14 * k, 18 * k], fill=255)), 26, 22)
-    wingL = sup(lambda d, k: d.polygon([(5 * k, 9 * k), (0, 2 * k), (1 * k, 7 * k), (0, 9 * k), (2 * k, 12 * k), (5 * k, 13 * k)], fill=255), 26, 22)
-    dd = ndimage.distance_transform_edt(helm)
-    cv.put(helm, 3 + np.clip(dd, 0, 5) * 0.7, 'iron')
-    cv.put(helm & (np.abs(cv.xx + 0.5 - 13) < 1.5) & (cv.yy < 11), 6.5, 'gold')
-    cv.put(slit, 1.0, 'void')
-    cv.put(wingL, 4.0, 'gold'); cv.put(wingL[:, ::-1], 4.0, 'gold')
+    brim = sup(lambda d, k: d.ellipse([0.5 * k, 11 * k, 25.5 * k, 19 * k], fill=255), 26, 22)
+    crown = sup(lambda d, k: d.pieslice([6 * k, 2 * k, 20 * k, 26 * k], 180, 360, fill=255), 26, 22) & (cv.yy < 14)
+    cv.put(brim, 3.0 + np.clip(ndimage.distance_transform_edt(brim), 0, 3) * 0.5, 'straw')
+    cv.put(crown, 4.5 + dome(cv, 13, 14, 7, 1.2), 'straw')
+    cv.put(crown & (cv.yy >= 10) & (cv.yy < 13), 5.6, 'ribbon')
     save(render(cv), 'ic-heros')
     # sun and moon, 20 x 20
     cv = Cv(20, 20)
@@ -643,17 +642,22 @@ def icons():
     moon = disc(cv, 10, 10, 8) & ~disc(cv, 13.5, 7.5, 7)
     cv.put(moon, 3 + dome(cv, 10, 10, 8, 0.5), 'bone')
     save(render(cv, cast=0), 'ic-lune')
-    # crest: heater shield, sapphire field, gold border, crossed quill and sword, 30 x 36
+    # crest: a black flag, a skull and crossbones wearing a straw hat, 30 x 36
     cv = Cv(30, 36)
-    sh = sup(lambda d, k: d.polygon([(1 * k, 1 * k), (29 * k, 1 * k), (29 * k, 18 * k), (24 * k, 28 * k), (15 * k, 35 * k), (6 * k, 28 * k), (1 * k, 18 * k)], fill=255), 30, 36)
-    dd = ndimage.distance_transform_edt(sh)
-    cv.put(sh, 3 + np.clip(dd, 0, 6) * 0.25, 'gold')
-    field = sh & (dd > 2.6)
-    cv.put(field, 2.4 + np.clip(dd, 0, 8) * 0.12, 'gem-sapphire'); cv.T[field] = -1.2
-    sword = sup(lambda d, k: (d.line([(8 * k, 7 * k), (22 * k, 27 * k)], fill=255, width=int(2.4 * k)), d.line([(7 * k, 21 * k), (15 * k, 15 * k)], fill=255, width=int(2 * k))), 30, 36)
-    quill = sup(lambda d, k: (d.polygon([(22 * k, 6 * k), (25 * k, 8 * k), (12 * k, 25 * k), (9 * k, 27 * k), (10 * k, 24 * k)], fill=255)), 30, 36)
-    cv.put(quill & field, 4.0, 'bone'); cv.put(sword & field, 4.6, 'gold')
-    cv.put(disc(cv, 15, 31, 1.5) & sh, 5, 'gem-blocked')
+    fl = sup(lambda d, k: d.polygon([(1 * k, 2 * k), (29 * k, 1 * k), (28 * k, 33 * k), (15 * k, 35 * k), (2 * k, 33 * k)], fill=255), 30, 36)
+    cv.put(fl, 2.0 + np.sin((cv.xx + 0.5) / 30 * 2 * np.pi * 1.2) * 0.6, 'void'); cv.T[fl] = -2.2
+    bones = sup(lambda d, k: (d.line([(5 * k, 17 * k), (25 * k, 33 * k)], fill=255, width=int(2.4 * k)), d.line([(25 * k, 17 * k), (5 * k, 33 * k)], fill=255, width=int(2.4 * k)),
+                              [d.ellipse([(x - 2) * k, (y - 2) * k, (x + 2) * k, (y + 2) * k], fill=255) for x, y in ((4.5, 16.5), (25.5, 16.5), (4.5, 33.5), (25.5, 33.5))]), 30, 36)
+    skull = sup(lambda d, k: (d.ellipse([7.5 * k, 8 * k, 22.5 * k, 23 * k], fill=255), d.rectangle([10.5 * k, 20 * k, 19.5 * k, 27 * k], fill=255)), 30, 36)
+    holes = sup(lambda d, k: (d.ellipse([10 * k, 14 * k, 14 * k, 18.5 * k], fill=255), d.ellipse([16 * k, 14 * k, 20 * k, 18.5 * k], fill=255), d.polygon([(15 * k, 19 * k), (13.8 * k, 21.5 * k), (16.2 * k, 21.5 * k)], fill=255),
+                              [d.line([(x * k, 24 * k), (x * k, 27 * k)], fill=255, width=max(1, int(0.8 * k))) for x in (13, 15, 17)]), 30, 36)
+    hat = sup(lambda d, k: (d.ellipse([5 * k, 8 * k, 25 * k, 12.5 * k], fill=255), d.pieslice([9.5 * k, 2.5 * k, 20.5 * k, 15 * k], 180, 360, fill=255)), 30, 36)
+    band = hat & (cv.yy >= 7) & (cv.yy < 9) & (np.abs(cv.xx + 0.5 - 15) < 5.5)
+    cv.put(bones & fl, 3.6, 'bone')
+    cv.put(skull & fl, 4.2 + dome(cv, 15, 16, 7.5, 0.8), 'bone')
+    cv.put(holes & skull, 2.0, 'void')
+    cv.put(hat, 5.4 + np.clip(ndimage.distance_transform_edt(hat), 0, 3) * 0.4, 'straw')
+    cv.put(band, 6.2, 'ribbon')
     save(render(cv), 'blason')
 
 
@@ -661,11 +665,11 @@ def icons():
 CHARGES = {
     'etoile': lambda d, k: d.polygon([(5.5 * k + np.cos(a) * r * k, 5.5 * k + np.sin(a) * r * k) for i, a in enumerate(np.arange(10) * np.pi / 5 - np.pi / 2) for r in [5.4 if i % 2 == 0 else 2.3]], fill=255),
     'lune': lambda d, k: (d.ellipse([0.5 * k, 0.5 * k, 10.5 * k, 10.5 * k], fill=255), d.ellipse([3.5 * k, -0.5 * k, 12.5 * k, 8.5 * k], fill=0)),
-    'tour': lambda d, k: (d.rectangle([2.5 * k, 3 * k, 8.5 * k, 11 * k], fill=255), d.rectangle([1.5 * k, 0.5 * k, 3.5 * k, 3 * k], fill=255), d.rectangle([4.5 * k, 0.5 * k, 6.5 * k, 3 * k], fill=255), d.rectangle([7.5 * k, 0.5 * k, 9.5 * k, 3 * k], fill=255), d.rectangle([4.5 * k, 7 * k, 6.5 * k, 11 * k], fill=0)),
-    'cle': lambda d, k: (d.ellipse([0.5 * k, 0.5 * k, 6 * k, 6 * k], fill=255), d.ellipse([2.2 * k, 2.2 * k, 4.3 * k, 4.3 * k], fill=0), d.line([(4.5 * k, 4.5 * k), (10.5 * k, 10.5 * k)], fill=255, width=int(1.8 * k)), d.line([(8 * k, 8 * k), (6.5 * k, 9.8 * k)], fill=255, width=int(1.6 * k))),
-    'chene': lambda d, k: (d.ellipse([0.5 * k, 0.5 * k, 10.5 * k, 7.5 * k], fill=255), d.rectangle([4.5 * k, 6 * k, 6.5 * k, 11 * k], fill=255)),
-    'coupe': lambda d, k: (d.pieslice([1 * k, -4 * k, 10 * k, 6.5 * k], 0, 180, fill=255), d.rectangle([4.7 * k, 6 * k, 6.3 * k, 9 * k], fill=255), d.rectangle([2.5 * k, 9 * k, 8.5 * k, 10.8 * k], fill=255)),
-    'epee': lambda d, k: (d.rectangle([4.6 * k, 0, 6.4 * k, 8 * k], fill=255), d.rectangle([1.5 * k, 7 * k, 9.5 * k, 8.6 * k], fill=255), d.rectangle([4.6 * k, 8.6 * k, 6.4 * k, 11 * k], fill=255)),
+    'ancre': lambda d, k: (d.ellipse([4 * k, 0, 7 * k, 3 * k], outline=255, width=int(1.2 * k)), d.rectangle([4.8 * k, 2.5 * k, 6.2 * k, 10.5 * k], fill=255), d.rectangle([2.5 * k, 4 * k, 8.5 * k, 5.2 * k], fill=255), d.arc([0.5 * k, 3 * k, 10.5 * k, 11 * k], 20, 160, fill=255, width=int(1.5 * k))),
+    'crane': lambda d, k: (d.line([(0.5 * k, 0.5 * k), (10.5 * k, 10.5 * k)], fill=255, width=int(1.6 * k)), d.line([(10.5 * k, 0.5 * k), (0.5 * k, 10.5 * k)], fill=255, width=int(1.6 * k)), d.ellipse([2.5 * k, 1 * k, 8.5 * k, 7 * k], fill=255), d.rectangle([3.8 * k, 6 * k, 7.2 * k, 8.5 * k], fill=255), d.ellipse([3.6 * k, 3 * k, 5.2 * k, 4.8 * k], fill=0), d.ellipse([5.8 * k, 3 * k, 7.4 * k, 4.8 * k], fill=0)),
+    'barre': lambda d, k: ([d.line([(5.5 * k + np.cos(a) * 1.5 * k, 5.5 * k + np.sin(a) * 1.5 * k), (5.5 * k + np.cos(a) * 5.4 * k, 5.5 * k + np.sin(a) * 5.4 * k)], fill=255, width=int(1.3 * k)) for a in np.arange(8) * np.pi / 4], d.ellipse([1.8 * k, 1.8 * k, 9.2 * k, 9.2 * k], outline=255, width=int(1.3 * k)), d.ellipse([4 * k, 4 * k, 7 * k, 7 * k], fill=255)),
+    'coquille': lambda d, k: (d.pieslice([0.5 * k, 1 * k, 10.5 * k, 17 * k], 180, 360, fill=255), [d.line([(5.5 * k, 9 * k), (5.5 * k + np.cos(a) * 5 * k, 9 * k + np.sin(a) * 7 * k)], fill=0, width=max(1, int(0.6 * k))) for a in np.linspace(np.pi * 1.15, np.pi * 1.85, 4)], d.rectangle([3.5 * k, 8.5 * k, 7.5 * k, 10.5 * k], fill=255)),
+    'sabres': lambda d, k: (d.line([(1 * k, 1 * k), (9 * k, 9 * k)], fill=255, width=int(1.5 * k)), d.line([(10 * k, 1 * k), (2 * k, 9 * k)], fill=255, width=int(1.5 * k)), d.line([(6.5 * k, 9.5 * k), (10 * k, 6 * k)], fill=255, width=int(1.4 * k)), d.line([(1 * k, 6 * k), (4.5 * k, 9.5 * k)], fill=255, width=int(1.4 * k)), d.ellipse([8.5 * k, 8.5 * k, 11 * k, 11 * k], fill=255), d.ellipse([0, 8.5 * k, 2.5 * k, 11 * k], fill=255)),
     'soleil': lambda d, k: ([d.line([(5.5 * k, 5.5 * k), (5.5 * k + np.cos(a) * 5.5 * k, 5.5 * k + np.sin(a) * 5.5 * k)], fill=255, width=int(1.4 * k)) for a in np.arange(8) * np.pi / 4], d.ellipse([2.3 * k, 2.3 * k, 8.7 * k, 8.7 * k], fill=255)),
 }
 

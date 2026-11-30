@@ -15,7 +15,7 @@
   ],
   "terminal_opacity": 1,
   "preview": "layouts/Thousand-Sunny.png",
-  "background": "#120c0e",
+  "background": "#0a111c",
   "padding": [
     0,
     0
@@ -60,7 +60,7 @@
               "size": {
                 "weight": 1
               },
-              "background": "#1d1410",
+              "background": "#132034",
               "content": {
                 "mod": "thousand-sunny",
                 "props": {
@@ -101,7 +101,7 @@
                   "immersion": true
                 }
               },
-              "background": "#120c0e",
+              "background": "#0a111c",
               "hidden": true
             },
             {
@@ -146,7 +146,7 @@
                       "id": "main",
                       "type": "block",
                       "padding": 6,
-                      "background": "#1a120e",
+                      "background": "#0f1826",
                       "content": {
                         "tab": "active",
                         "pane": {
@@ -228,7 +228,7 @@
           "role": "place"
         }
       },
-      "background": "#120c0e"
+      "background": "#0a111c"
     }
   ]
 }

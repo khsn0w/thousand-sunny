@@ -1,4 +1,4 @@
-// World of Codecraft (village of Valbrume): shared bits of the mod. Palette, fonts, the hero
+// Thousand Sunny: shared bits of the mod. Palette, fonts, the hero
 // every agent becomes (race from its address, class from its program), the
 // hour of the day, the Claude quota fountains, and small wood/iron/parchment parts.
 
@@ -10,7 +10,7 @@ import { t, tbl } from "./i18n.js";
 export const ART = "mods/thousand-sunny/art";
 export const TITLE = "Cinzel"; // Roman capitals, headings only (fonts/, OFL)
 export const UI = "Alegreya Sans"; // sturdy humanist text, everything else (fonts/, OFL)
-export const VILLAGE = "Valbrume";
+export const VILLAGE = "Thousand Sunny";
 
 export const C = {
   wood: "#7a4e2a", woodLight: "#a8693a", woodPale: "#c98b52", woodDark: "#4a2e17", woodInk: "#2a1a0e",
@@ -103,7 +103,7 @@ export function guards() {
 
 // ------------------------------------------------------------------ time
 
-const HOURS = [0, 5, 8, 12, 14, 18, 21]; // Matins, Lauds, Terce, Sext, None, Vespers, Compline
+const HOURS = [0, 4, 8, 12, 16, 18, 20]; // the ship's watches: middle, morning, forenoon, afternoon, two dog watches, first
 export function hourName(d) {
   const h = d.getHours();
   let n = 0;
@@ -171,7 +171,7 @@ export function pennant(color, charge, s = 2) {
 }
 
 const COLORS = ["#7a1f2b", "#2f4a7a", "#2f6b4a", "#6b3a8a", "#8a5a1f", "#1f6b6b", "#8a2f5a", "#4a5a2f"];
-const CHARGES = ["etoile", "lune", "tour", "cle", "chene", "coupe", "epee", "soleil"];
+const CHARGES = ["etoile", "lune", "ancre", "crane", "barre", "coquille", "sabres", "soleil"];
 const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
 
 /** A space as a district: its colors, charge and name. */

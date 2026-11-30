@@ -1,5 +1,5 @@
 #!/bin/sh
-# Install (or update) World of Codecraft into the Herdr app's home.
+# Install (or update) Thousand Sunny into the Herdr app's home.
 #
 #   tools/install.sh                 copy the layout, its theme and its mod
 #   tools/install.sh --integrations  also link the activity hook (Claude Code) and plugin (OpenCode)
@@ -36,7 +36,7 @@ for f in layouts/Thousand-Sunny.json layouts/Thousand-Sunny.png themes/Thousand-
 done
 # the immersive mode used to be a second layout: now it is a mode of this one
 rm -f "$DEST/layouts/Thousand-Sunny-Immersion.json" "$DEST/layouts/Thousand-Sunny-Immersion.png" "$DEST/layouts/.state/Thousand-Sunny-Immersion.json"
-say "World of Codecraft installed in $DEST"
+say "Thousand Sunny installed in $DEST"
 
 if [ "$INTEGRATIONS" = 1 ]; then
   # Claude Code: link the hook, then register it in ~/.claude/settings.json (see README)
