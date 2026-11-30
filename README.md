@@ -16,6 +16,8 @@ Line, its ship drawn on an isometric pixel-art sea map, its captain on a wanted 
   open sea, one cannon hit per successful edit; a task full of failures brings an Admiral's flagship.
   Tests are cannon practice at a buoy off Kuraigana, compaction is a rest on Skypiea's clouds, a commit
   is logged, a push sends a News Coo flying, and each subagent is a small companion.
+- **Ships sail round the islands and keep clear of each other.** To cross the Red Line they do as in
+  the story: coated in a bubble, they dive past Fishman Island and rise on the other side.
 - **The sea lives on its own.** A merchant ship sails by day, a Marine patrol with a lantern by night,
   gulls circle the islands, fish leap, and a whale surfaces at dawn.
 - **The board pins a real-looking wanted poster per agent**, with its captain as a voxel bust, grouped by island (space). Bounties

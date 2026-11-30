@@ -2,19 +2,20 @@
 // The water map (nav-data.js) is baked by tools/village-art/sea.py from the islands' real footprints.
 //   plan(from, to, others) -> [[x, y], ...]: A* on the water map, straightened (line of sight), corners rounded.
 //   free(p) -> p, or the closest open-water point: anchor spots are never inside an island.
+// The Red Line cuts the sea in two. As in the story, a ship crosses it under water: coated in a bubble near
+// Sabaody, it dives, sails down past Fishman Island and rises on the other side. Such a course has three
+// marked points, [x, y, "dive"], [x, y, "under"], [x, y, "rise"]: the leg ending there is that phase.
 // Distances are iso: a step in y counts double, as on screen the sea is seen at a slant.
 
 import { NAV, GRID } from "./nav-data.js";
 
 const { cell: CELL, cols: COLS, rows: ROWS } = NAV;
 const N = COLS * ROWS;
-const ROOM = new Uint8Array(N);   // 0 = no-go, 1-9 = room around
-const HIDDEN = new Uint8Array(N); // 1 = behind the cliff (the sea gate's tunnel)
-for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
-  const ch = GRID[r].charCodeAt(c);
-  ROOM[r * COLS + c] = ch >= 97 ? ch - 96 : ch - 48;
-  HIDDEN[r * COLS + c] = ch >= 97 ? 1 : 0;
-}
+const ROOM = new Uint8Array(N); // 0 = no-go, 1-9 = room around
+for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) ROOM[r * COLS + c] = GRID[r].charCodeAt(c) - 48;
+
+/** Where ships dive and rise on each side of the Red Line (map px): apart, so one never rises onto another diving. */
+export const FISHMAN = { west: { dive: [452, 340], rise: [436, 376] }, east: { dive: [816, 336], rise: [852, 372] } };
 
 const SHORE = 1.6;    // extra cost per step near land (room 1) fading to 0 in open sea: lanes stay off the coast
 const SHIP_GAP = 34;  // iso distance two ships keep (keel to keel)
@@ -27,6 +28,26 @@ const cellOf = (p) => [Math.max(0, Math.min(COLS - 1, Math.floor(p[0] / CELL))),
 const centre = (i) => [(i % COLS) * CELL + CELL / 2, Math.floor(i / COLS) * CELL + CELL / 2];
 export const isoDist = (a, b) => Math.hypot(b[0] - a[0], (b[1] - a[1]) * 2);
 const open = (i) => ROOM[i] > 0;
+
+/** Connected stretches of sea (the Red Line makes two): REGION[i] for an open cell, 0 for no-go. */
+const REGION = new Int32Array(N);
+{
+  let n = 0;
+  for (let s0 = 0; s0 < N; s0++) {
+    if (!ROOM[s0] || REGION[s0]) continue;
+    REGION[s0] = ++n;
+    const q = [s0];
+    while (q.length) {
+      const i = q.pop(), c = i % COLS, r = (i / COLS) | 0;
+      for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const cc = c + dc, rr = r + dr;
+        if (cc < 0 || rr < 0 || cc >= COLS || rr >= ROWS) continue;
+        const j = rr * COLS + cc;
+        if (ROOM[j] && !REGION[j]) { REGION[j] = n; q.push(j); }
+      }
+    }
+  }
+}
 
 /** The closest open-water cell to p (breadth-first), or p's own cell when it is open. */
 function nearestOpen(p, ok = open) {
@@ -50,9 +71,6 @@ function nearestOpen(p, ok = open) {
   }
   return start;
 }
-
-/** True when a ship at p is out of sight (inside the sea gate's tunnel). */
-export const hidden = (p) => { const [c, r] = cellOf(p); return HIDDEN[idx(c, r)] === 1; };
 
 /** p itself when ships can be there, else the closest point of open water. */
 export function free(p) {
@@ -202,8 +220,25 @@ function roundCorners(pts) {
  * anchor, or where a crossing was found). Falls back to the straight line when no course exists.
  */
 export function plan(from, to, avoid = []) {
-  const s = nearestOpen(from), g = nearestOpen(to);
   const pen = penalties(avoid);
+  const s = nearestOpen(from), g = nearestOpen(to);
+  if (REGION[s] !== REGION[g]) return underRedLine(from, to, pen);
+  return sail(from, to, s, g, pen);
+}
+
+/** Across the Red Line: sail to the dive point on this side, dive, pass Fishman Island, rise, sail on. */
+function underRedLine(from, to, pen) {
+  const { west, east } = FISHMAN;
+  const sideOf = (p) => REGION[nearestOpen(p)];
+  const [here, there_] = sideOf(from) === sideOf(west.dive) ? [west, east] : [east, west];
+  const a = here.dive, b = there_.rise;
+  const there = sail(from, a, nearestOpen(from), nearestOpen(a), pen);
+  const on = sail(b, to, nearestOpen(b), nearestOpen(to), pen);
+  return [...there, [a[0], a[1], "dive"], [b[0], b[1], "under"], [b[0], b[1], "rise"], ...on.slice(1)];
+}
+
+/** A course within one stretch of sea, from cell s to cell g. */
+function sail(from, to, s, g, pen) {
   const cells = astar(s, g, pen);
   if (!cells) return [from, to];
   const pts = [from, ...cells.slice(1, -1).map(centre), to];

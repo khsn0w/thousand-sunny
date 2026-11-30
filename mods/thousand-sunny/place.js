@@ -29,7 +29,8 @@ import { course } from "./flotte.js";
 
 const ART = "mods/thousand-sunny/art";
 const MONDE = `${ART}/monde`;
-const GUTTER = 6; // the row padding left of the board: the panel starts there so both line up
+const GUTTER = 6;
+const SINK = 12; // px a ship sinks as it dives under the Red Line // the row padding left of the board: the panel starts there so both line up
 const RANK = { blocked: 0, done: 1, working: 2, idle: 3, garde: 4 };
 const LOG_KEY = "sunny.chronicle";
 const TICK = 100; // ms: the shared frame timer (10 fps)
@@ -103,6 +104,27 @@ export default class Place {
 
   // ---------------------------------------------------------------- units and movement
 
+  /** The ship, and its bubble while it crosses under the Red Line: coated, it sinks and fades (dive), sails out
+   *  of sight (under), then comes back up and the bubble pops (rise). Opacity and sinking are native transitions,
+   *  always declared so the change made by the next phase animates. */
+  hull(u, body, t, { w, hh, ax, ay }) {
+    const phase = u.leg?.kind ?? null;
+    const down = phase === "dive" || phase === "under";
+    const dur = phase === "dive" || phase === "rise" ? Math.max(16, u.leg.t1 - t) : 16;
+    let el = div().absolute().left(0).top(down ? SINK : 0).w(0).h(0).opacity(down ? 0 : 1)
+      .transition("opacity", { duration: dur, easing: "ease-in-out" }).transition("top", { duration: dur, easing: "ease-in-out" })
+      .child(body);
+    if (phase) {
+      const bw = Math.round(w * 0.9), bh = Math.round(hh * 0.85);
+      const bx = Math.round(w / 2 - ax - bw / 2), by = Math.round(hh / 2 - ay - bh / 2 + 4);
+      el = el.child(div().absolute().left(bx).top(by).w(bw).h(bh)
+        .child(div().absolute().left(0).top(0).size_full().rounded_full().bg("#bfe6ff").opacity(0.22))
+        .child(div().absolute().left(0).top(0).size_full().rounded_full().border_2().border_color("#e4f7ff").opacity(0.85))
+        .child(div().absolute().left(Math.round(bw * 0.2)).top(Math.round(bh * 0.14)).w(Math.round(bw * 0.18)).h(Math.round(bh * 0.1)).rounded_full().bg("#ffffff").opacity(0.75)));
+    }
+    return el;
+  }
+
   /** Where a unit is at time t, and the leg it walks (null when standing). */
   pos(m, t) {
     for (const l of m.legs) {
@@ -152,6 +174,7 @@ export default class Place {
         const berths = [...goals].filter(([k]) => k !== addr).map(([, g]) => g);
         const c = course([here.x, here.y], goal, HEROES[u.h.key]?.speed ?? 42, t, others, berths);
         goals.set(addr, c.goal); // may be a berth off another ship's way
+        if (c.legs.some((l) => l.kind === "under")) this.say(`[${tr("fishman")}] ${tr("dives", heroTitle(u.h))}`, "working", addr);
         m.legs = c.legs;
         m.x = c.goal[0]; m.y = c.goal[1]; m.goal = goal; m.group = u.group;
       }
@@ -167,7 +190,7 @@ export default class Place {
   anim(u) {
     const H = HEROES[u.key];
     let name;
-    if (u.leg) name = walkAnim(u.leg.b[0] - u.leg.a[0], u.leg.b[1] - u.leg.a[1]);
+    if (u.leg) name = walkAnim(u.leg.dx ?? u.leg.b[0] - u.leg.a[0], u.leg.dy ?? u.leg.b[1] - u.leg.a[1]);
     else name = (u.a.status === "working" && this.act.anim(u.a.address)) || (u.a.status === "working" ? "work" : u.a.status === "idle" ? "rest" : "idle");
     const info = H?.anims?.[name];
     if (info) return { name, info, frames: true };
@@ -189,7 +212,7 @@ export default class Place {
       el = el.transition("left", { duration: dur, easing: "linear" }).transition("top", { duration: dur, easing: "linear" });
     }
     // rings under the feet
-    if (selected) el = el.child(image(`${MONDE}/ring-selected.png`).absolute().left(-30).top(-17).w(60).h(33));
+    if (selected && !u.leg?.kind) el = el.child(image(`${MONDE}/ring-selected.png`).absolute().left(-30).top(-17).w(60).h(33));
     if (st === "blocked" && !u.leg) el = el.child(image(`${MONDE}/ring-blocked.png`).absolute().left(-30).top(-17).w(60).h(33).when(this.live, (e) => e.loop("opacity", { from: 0.2, to: 1, period: 460 })));
     if (st === "done" && !u.leg) el = el.child(image(`${MONDE}/ring-done.png`).absolute().left(-30).top(-17).w(60).h(33).when(this.live, (e) => e.loop("opacity", { from: 0.45, to: 1, period: 1100 })));
 
@@ -207,7 +230,7 @@ export default class Place {
         .child(image(`${ART}/heros/${u.key}/stand${suffix}.png`).absolute().left(0).top(0).w(w).h(hh)
           .when(this.live, (e) => e.loop("top", u.leg ? { from: 0, to: -2, period: 380 } : { from: 0, to: -1, period: 2600 + (hash(a.address) % 900) })));
     }
-    el = el.child(body);
+    el = el.child(this.hull(u, body, t, { w, hh, ax, ay }));
 
     // hit box, tooltip, click
     el = el.child(div().id(`clic-${a.address}`).absolute().left(-ax).top(-ay).w(w).h(hh).cursor_pointer()

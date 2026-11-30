@@ -108,6 +108,8 @@ const S = {
     mapTip: "Sea chart (click: move the view there)",
     // chronicle
     arrives: (title, prog) => `${title} (${prog}) comes aboard`,
+    fishman: "Fishman Island",
+    dives: (title) => `${title} coats the ship and dives under the Red Line`,
     leaves: (title) => `${title} goes ashore`,
     hearYe: (n, b) => `Ahoy! ${n} crew aboard${b ? `, ${b} awaiting your orders` : ""}`,
     quoted: (s) => ` "${s}"`,
@@ -186,6 +188,8 @@ const S = {
     recruitTip: (name, what) => `${name}\nDouble-clic : engager ${what}`,
     mapTip: "Carte marine (clic : y déplacer la vue)",
     arrives: (title, prog) => `${title} (${prog}) monte à bord`,
+    fishman: "Île des Hommes-Poissons",
+    dives: (title) => `${title} enrobe son navire et plonge sous la Red Line`,
     leaves: (title) => `${title} descend à terre`,
     hearYe: (n, b) => `Ohé ! ${n} à bord${b ? `, ${b} attendent tes ordres` : ""}`,
     quoted: (s) => ` « ${s} »`,
