@@ -36,6 +36,8 @@ for f in layouts/Thousand-Sunny.json layouts/Thousand-Sunny.png themes/Thousand-
 done
 # the immersive mode used to be a second layout: now it is a mode of this one
 rm -f "$DEST/layouts/Thousand-Sunny-Immersion.json" "$DEST/layouts/Thousand-Sunny-Immersion.png" "$DEST/layouts/.state/Thousand-Sunny-Immersion.json"
+# your own poster images (art/posters, git-ignored): list them so the board knows which exist
+( cd "$DEST/mods/thousand-sunny/art/posters" 2>/dev/null && ls *.png *.jpg 2>/dev/null | sed 's/.*/"&"/' | paste -sd, - | sed 's/^/[/; s/$/]/' > index.json; [ -s index.json ] && [ "$(cat index.json)" != '[]' ] || echo '[]' > index.json ) || true
 say "Thousand Sunny installed in $DEST"
 
 if [ "$INTEGRATIONS" = 1 ]; then

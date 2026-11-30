@@ -6,7 +6,7 @@
 
 import { div, image } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
-import { spaces, agents, run, props } from "herdr";
+import { spaces, agents, run, props, home, readTextFile } from "herdr";
 import { district, clip, heroOf, bountyOf, berries, posterName } from "./kit.js";
 import { t } from "./i18n.js";
 import { DEMO_SPACES, DEMO_AGENTS } from "./demo.js";
@@ -20,7 +20,40 @@ const STAMP = { blocked: [84, 36], done: [64, 30] };
 const slab = (s, size, color = INK) => div().font_family(TITRE).text_size(size).text_color(color).line_height(1).child(s);
 const centred = (top, el) => div().absolute().left(0).right(0).top(top).flex().justify_center().child(el);
 
+const POSTERS = "mods/thousand-sunny/art/posters";
+
 export default class Tableau {
+  init(_p, cx) {
+    this.real = new Map(); // captain -> your own poster file (art/posters, listed by tools/install.sh)
+    cx.spawn(async (cx) => {
+      try {
+        const list = JSON.parse((await readTextFile(`${home()}/.config/herdr-app/${POSTERS}/index.json`)) ?? "[]");
+        for (const f of list) this.real.set(f.replace(/\.(png|jpg)$/i, ""), f);
+        if (this.real.size) cx.notify();
+      } catch {}
+    });
+  }
+
+  /** Your own poster image for a captain: the picture, a gold edge when focused, the state, the earned bounty. */
+  realPoster(a, h, file, focused) {
+    const st = a.status;
+    let el = div().id(`affiche-${a.address}`).relative().flex_none().w(PW).h(PH).cursor_pointer().rounded(2).overflow_hidden()
+      .tooltip(`${h.name} · ${h.role} · ${h.prog}${a.tab_name ? `\n${t("questTab", a.tab_name)}` : ""}\n${t("goThere")}`)
+      .on_click(() => run("agent.focus", { terminal: a.address }))
+      .child(image(`${POSTERS}/${file}`).absolute().left(0).top(0).w(PW).h(PH));
+    if (focused) el = el.child(div().absolute().left(0).top(0).w(PW).h(PH).rounded(2).border_2().border_color(P.gold));
+    if (STAMP[st]) {
+      const [w, hh] = STAMP[st];
+      let s = pic(`tampon-${st}`, w, hh).absolute().right(4).top(58);
+      if (st === "blocked") s = s.loop("opacity", { from: 0.55, to: 1, period: 700 });
+      el = el.child(s);
+    } else if (RIBBON[st]) {
+      el = el.child(div().absolute().right(6).top(6).h(13).px(5).rounded(3).bg(RIBBON[st][0]).flex().items_center()
+        .child(txt(t("board")[st] ?? "", 9, "#f4f6fa", 700)));
+    }
+    return el;
+  }
+
   island(sp, d, n) {
     return h_flex().id(`ile-${sp.id}`).flex_none().h(28).mt(10).px(4).gap(8).items_center().cursor_pointer().rounded(6)
       .hover((s) => s.bg(P.panel2))
@@ -33,6 +66,8 @@ export default class Tableau {
 
   poster(a, focused) {
     const h = heroOf(a.address, a.program, a.demoHero);
+    const file = this.real?.get(h.key);
+    if (file) return this.realPoster(a, h, file, focused);
     const st = a.status;
     const name = posterName(h.key, h.name);
     const amount = `${berries(bountyOf(a.address, h.key))}-`;
