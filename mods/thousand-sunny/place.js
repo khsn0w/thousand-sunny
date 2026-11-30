@@ -557,7 +557,7 @@ export default class Place {
         if (Math.abs(s.width - this.w) > 10 || s.height !== this.h) { this.w = s.width; this.h = s.height; cx.notify(); }
       })
       .when(!imm, (el) => el.child(panel))
-      .child(div().id("vue").flex_1().h_full().relative().overflow_hidden().bg("#3f6b2c")
+      .child(div().id("vue").flex_1().h_full().relative().overflow_hidden().bg("#24609c")
         .on_scroll_wheel((e, cx) => {
           if (imm) { this.camX = this.cam(vw) - e.delta.x; this.camY = this.camV() - e.delta.y; }
           else this.camX = this.cam(vw) - (Math.abs(e.delta.x) > Math.abs(e.delta.y) ? e.delta.x : e.delta.y);
