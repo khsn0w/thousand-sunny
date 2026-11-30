@@ -40,10 +40,7 @@ const S = {
     village: "Thousand Sunny",
     villageOf: (v) => `aboard the ${v}`,
     pct: (n) => `${n}%`,
-    // races and classes
-    race: { elfe: "Elf", orque: "Orc", humain: "Human", "mort-vivant": "Undead", nain: "Dwarf" },
-    cls: { mage: "mage", artificier: "artificer", guerrier: "warrior", pretre: "priest", rodeur: "ranger", voleur: "rogue" },
-    hero: (race, cls) => `${race} ${cls}`,
+    role: { luffy: "Captain", zoro: "Swordsman", nami: "Navigator", usopp: "Sniper", sanji: "Cook", chopper: "Doctor", robin: "Archaeologist", franky: "Shipwright", brook: "Musician", jinbe: "Helmsman", deckhand: "Deckhand" },
     // states
     quest: {
       working: { mot: "Sailing", fr: "sets sail" },
@@ -127,9 +124,7 @@ const S = {
     village: "Thousand Sunny",
     villageOf: (v) => `à bord du ${v}`,
     pct: (n) => `${n} %`,
-    race: { elfe: "elfe", orque: "orque", humain: "humain", "mort-vivant": "mort-vivant", nain: "nain" },
-    cls: { mage: "mage", artificier: "artificier", guerrier: "soldat", pretre: "prêtre", rodeur: "rôdeur", voleur: "voleur" },
-    hero: (race, cls) => `${cls} ${race}`,
+    role: { luffy: "Capitaine", zoro: "Sabreur", nami: "Navigatrice", usopp: "Tireur d'élite", sanji: "Cuisinier", chopper: "Médecin", robin: "Archéologue", franky: "Charpentier", brook: "Musicien", jinbe: "Timonier", deckhand: "Matelot" },
     quest: {
       working: { mot: "En mer", fr: "met les voiles" },
       blocked: { mot: "Capitaine !", fr: "appelle le capitaine" },
@@ -208,5 +203,5 @@ export function t(key, ...args) {
   return typeof v === "function" ? v(...args) : v;
 }
 
-/** A live view of a table (race, cls, quest, board, building, recruit): `tbl("race").elfe`. */
+/** A live view of a table (role, quest, board, building, recruit): `tbl("role").luffy`. */
 export const tbl = (key) => new Proxy({}, { get: (_o, k) => (S[lang()][key] ?? S.en[key])?.[k] });

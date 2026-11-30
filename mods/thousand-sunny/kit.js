@@ -4,7 +4,8 @@
 
 import { div, image, svg, PathBuilder, Background } from "gpui-kit";
 import { h_flex } from "gpui-base";
-import { home, readTextFile, panes } from "herdr";
+import { home, readTextFile, panes, shared, setShared } from "herdr";
+import { CREW } from "./heros-data.js";
 import { t, tbl } from "./i18n.js";
 
 export const ART = "mods/thousand-sunny/art";
@@ -46,52 +47,44 @@ export function folder(cwd) {
   return cwd === h ? "~" : cwd.startsWith(h + "/") ? "~" + cwd.slice(h.length) : cwd;
 }
 
-// ------------------------------------------------------------------ heroes
+// ------------------------------------------------------------------ crew
 
-export const RACES = ["elfe", "orque", "humain", "mort-vivant", "nain"];
-// Display names in the current language (the keys stay as the art file names use them).
-export const RACE_FR = tbl("race");
-const NAMES = {
-  elfe: ["Aelith", "Sylvarin", "Elowen", "Thalindra", "Faelar", "Liriel", "Ithrandë"],
-  orque: ["Grokka", "Murzag", "Ushna", "Thrakk", "Bolgra", "Zugor", "Krasha"],
-  humain: ["Aldric", "Maëlle", "Gauvain", "Isolde", "Bertrand", "Ysaline", "Tancrède"],
-  "mort-vivant": ["Morvane", "Ossian", "Cendrine", "Lugubre", "Sépulcrin", "Vespérine", "Fanel"],
-  nain: ["Durgan", "Helga", "Ostrik", "Brunna", "Gromdal", "Barbefer", "Kordi"],
-};
+const CREW_KEYS = Object.keys(CREW).filter((k) => k !== "deckhand");
+const ASSIGN = "sunny.crew";
 
-export const CLASSES = {
-  mage: { get nom() { return t("cls").mage; }, bat: "tour", item: "baton" },
-  artificier: { get nom() { return t("cls").artificier; }, bat: "atelier", item: "cle" },
-  guerrier: { get nom() { return t("cls").guerrier; }, bat: "caserne", item: "marteau" },
-  pretre: { get nom() { return t("cls").pretre; }, bat: "temple", item: "relique" },
-  rodeur: { get nom() { return t("cls").rodeur; }, bat: "grange", item: "arc" },
-  voleur: { get nom() { return t("cls").voleur; }, bat: "etal1", item: "dague" },
-};
-
-/** The class a program plays: Claude a mage, Codex an artificer, shells warriors… */
-export function classOf(program) {
-  const k = String(program?.key ?? "").toLowerCase();
-  if (k.startsWith("claude")) return "mage";
-  if (k === "codex") return "artificier";
-  if (program?.shell || k === "shell") return "guerrier";
-  if (k.includes("gemini")) return "pretre";
-  if (k.includes("opencode") || k === "pi" || k.includes("amp") || k.includes("cursor")) return "rodeur";
-  return "voleur";
+/** The crew member a terminal plays: its assigned one, else one picked from its address. Shells are deckhands. */
+export function crewOf(address, program) {
+  if (program?.shell) return "deckhand";
+  const map = shared(ASSIGN) ?? {};
+  return map[address] ?? CREW_KEYS[hash(address) % CREW_KEYS.length];
 }
 
-/** Everything that makes a terminal a villager-hero, stable for its address. */
-export function heroOf(address, program) {
-  const h = hash(address);
-  const race = RACES[h % RACES.length];
-  const cls = classOf(program);
-  const list = NAMES[race];
-  const name = list[(h >>> 5) % list.length];
-  return { race, cls, name, prog: program?.name ?? "agent", sprite: `${ART}/h-${race}-${cls}`, item: CLASSES[cls].item };
+/** Gives every live agent its own crew member while free ones remain (the shown ship calls it). */
+export function assignCrew(addresses) {
+  const before = shared(ASSIGN) ?? {};
+  const live = new Set(addresses);
+  const map = Object.fromEntries(Object.entries(before).filter(([a]) => live.has(a)));
+  const taken = new Set(Object.values(map));
+  for (const a of addresses) {
+    if (map[a]) continue;
+    const start = hash(a) % CREW_KEYS.length;
+    const free = CREW_KEYS.map((_, i) => CREW_KEYS[(start + i) % CREW_KEYS.length]).find((k) => !taken.has(k));
+    map[a] = free ?? CREW_KEYS[start];
+    taken.add(map[a]);
+  }
+  if (JSON.stringify(map) !== JSON.stringify(before)) setShared(ASSIGN, map);
 }
 
-/** "Orc mage" / "mage orque". */
-export const heroDesc = (h) => t("hero", RACE_FR[h.race], CLASSES[h.cls].nom);
-export const heroTitle = (h) => `${h.name}, ${heroDesc(h)}`;
+/** Everything that makes a terminal a crew member, stable for its address. `key` names its sprites. */
+export function heroOf(address, program, demoKey) {
+  const key = demoKey ?? crewOf(address, program);
+  const c = CREW[key] ?? CREW.deckhand;
+  return { key, name: c.name, role: tbl("role")[key] ?? c.role, home: c.home, prog: program?.name ?? "agent" };
+}
+
+/** "Captain" / "Capitaine". */
+export const heroDesc = (h) => h.role;
+export const heroTitle = (h) => `${h.name}, ${h.role}`;
 
 /** Per state: `mot` (the short word) and `fr` (the chronicle verb), in the current language. */
 export const QUEST = tbl("quest");
@@ -195,9 +188,5 @@ export function questMark(st, size = 14) {
   if (st === "working") return div().w(18).flex_none().font_family(UI).text_size(size).text_color("#8fd16a").frames(["·  ", "·· ", "···", " ··", "  ·", "   "], 240);
   return null;
 }
-
-/** A hero's little portrait (stand sprite) for lists. */
-export const portrait = (hero, h = 24, sit = false) =>
-  image(`${hero.sprite}${sit ? "-assis" : ""}.svg`).w(Math.round((h * 18) / 27)).h(h).flex_none();
 
 export const stop = (_e, cx) => cx.stop_propagation();

@@ -38,9 +38,8 @@ const BOSS_AFTER = 3; // failed tools in a task before the troll comes
 const SPECIES = ["diablotin", "loup", "gobelin", "sanglier", "golem", "spectre"];
 /** Each district's own beasts. Mages (Claude Code) draw from the whole pool; the others (OpenCode = ranger
  *  at the barn, via integrations/opencode/sunny-activity.js) from their district's. */
-export const DISTRICT = { atelier: ["golem", "gobelin"], grange: ["loup", "sanglier"], temple: ["spectre"], etal1: ["gobelin", "loup"] };
-const HOME = { artificier: "atelier", rodeur: "grange", pretre: "temple", voleur: "etal1" };
-const clsOf = (a) => (a.demoHero ? { mage: "mage", artificer: "artificier", ranger: "rodeur", priest: "pretre", rogue: "voleur", warrior: "guerrier" }[a.demoHero.split("-")[1]] : heroOf(a.address, a.program).cls);
+export const DISTRICT = {};
+const homeOf = (a) => heroOf(a.address, a.program, a.demoHero).home;
 const RESULT = 5000; // a test result stays on screen this long
 const SCENE_OF = { pense: "pense", eclaire: "eclaire", web: "eclaire", code: "combat", commande: "combat", medite: "medite", test: "test" };
 const boss = (s) => (s?.errTache ?? 0) >= BOSS_AFTER;
@@ -118,7 +117,7 @@ export class Activites {
   /** Anti-zapping decision for one unit; true when its scene changed. */
   apply(a, s, now) {
     const want = wanted(a, s, now);
-    if (s) this.blows(a.address, s, now, clsOf(a));
+    if (s) this.blows(a.address, s, now, homeOf(a));
     let st = this.scenes.get(a.address);
     if (!st) {
       if (!want) return false;
@@ -276,7 +275,7 @@ export class Activites {
     const addr = u.a.address;
     const h = this.hits.get(addr) ?? { coups: s.coups ?? 0, at: 0, felled: [] };
     const B = blowsFor(s);
-    const sp = boss(s) ? "troll" : species(addr, s.tache ?? 0, Math.floor((s.coups ?? 0) / B), clsOf(u.a));
+    const sp = boss(s) ? "troll" : species(addr, s.tache ?? 0, Math.floor((s.coups ?? 0) / B), homeOf(u.a));
     const D = CREATURES[sp];
     if (!D) return [];
     const g = side > 0 ? "" : "-g";
@@ -323,7 +322,7 @@ function bubble(text, bg, fg, size, top) {
 }
 
 /** The creature for a task: drawn from the task number and the hero, one per BLOWS edits. */
-export function species(addr, tache, n, cls = "mage") {
-  const pool = (cls !== "mage" && DISTRICT[HOME[cls]]) || SPECIES;
+export function species(addr, tache, n, home = "") {
+  const pool = DISTRICT[home] ?? SPECIES;
   return pool[hash(`${addr}:${tache}:${n}`) % pool.length];
 }

@@ -137,9 +137,9 @@ export const banner = (d, scale = 1) =>
   pic(`banniere-${Math.max(0, CLOTH.indexOf(d.color))}-${d.charge}`, 26 * scale, 40 * scale);
 
 /** A hero's framed portrait: 22 (lists) or 26 (pane headers). */
-export const portrait = (h, size = 22) => pic(`heros/${h.race}-${h.cls}-p${size === 26 ? 26 : 22}`, size === 26 ? 26 : 22, size === 26 ? 26 : 22);
+export const portrait = (h, size = 22) => pic(`heros/${h.key}-p${size === 26 ? 26 : 22}`, size === 26 ? 26 : 22, size === 26 ? 26 : 22);
 /** A hero full-length in a gold frame (66 x 98), for the unit card. */
-export const portraitCard = (h) => pic(`heros/${h.race}-${h.cls}-carte`, 66, 98);
+export const portraitCard = (h) => pic(`heros/${h.key}-carte`, 66, 98);
 
 /** A flat enamel well behind text: no texture, a lit lower edge and a dark upper one (inset). */
 export function well(el, { bg = P.enamel, dark = "#0c080c", lit = "#4a3a2e" } = {}) {

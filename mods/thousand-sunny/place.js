@@ -14,7 +14,7 @@
 import { div, image } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
 import { agents, spaces, run, setAgentOrder, props, focused, layout, shared, setShared } from "herdr";
-import { UI, C, hash, clip, heroOf, heroTitle, guards, QUEST, sky, stop } from "./kit.js";
+import { UI, C, hash, clip, heroOf, heroTitle, guards, QUEST, sky, stop, assignCrew } from "./kit.js";
 import { WORLD, TILES, FRONTS } from "./monde-data.js";
 import { HEROES } from "./heros-data.js";
 import { SPOTS, REST, PATHS, BUILDINGS, market, SMOKE, GLOWS, LISIERE } from "./lieux.js";
@@ -34,17 +34,11 @@ const TICK = 100; // ms: the shared frame timer (10 fps)
 const SHIP_LIFE = false; // gulls, fish and the night watch: off until ambiance.js is rewritten for the ship
 const ONLY_SELECTED = false; // if CPU is too high: frame-animate only the selected unit
 
-// Where each class works.
-const WORK = { mage: "barre", artificier: "atelier", guerrier: "proue", pretre: "aquarium", rodeur: "cuisine", voleur: "bibliotheque" };
 const RECRUIT = {
   atelier: { argv: ["claude"], get what() { return tr("recruit").atelier; } },
   barre: { argv: null, get what() { return tr("recruit").barre; } },
 };
-const RACE_EN = { elfe: "elf", orque: "orc", humain: "human", "mort-vivant": "undead", nain: "dwarf" };
-const CLS_EN = { mage: "mage", artificier: "artificer", guerrier: "warrior", pretre: "priest", rodeur: "ranger", voleur: "rogue" };
-const RACE_FR = Object.fromEntries(Object.entries(RACE_EN).map(([f, e]) => [e, f]));
-const CLS_FR = Object.fromEntries(Object.entries(CLS_EN).map(([f, e]) => [e, f]));
-const placeName = (cls) => BUILDINGS[WORK[cls]]?.nom ?? market();
+const placeName = (h) => BUILDINGS[h.home]?.nom ?? market();
 
 // ------------------------------------------------------------------ the walk graph
 
@@ -138,7 +132,7 @@ export default class Place {
       for (const a of list) {
         const was = this.prev.get(a.address);
         const h = heroOf(a.address, a.program);
-        const where = a.status === "idle" ? tr("campfire") : placeName(h.cls);
+        const where = a.status === "idle" ? tr("campfire") : placeName(h);
         const quest = a.tab_name && !/^\d+$/.test(a.tab_name) ? tr("quoted", clip(a.tab_name, 34)) : "";
         if (!was) this.say(`[${where}] ${tr("arrives", heroTitle(h), h.prog)}`, a.status, a.address);
         else if (was.status !== a.status) {
@@ -174,10 +168,10 @@ export default class Place {
     const taken = new Set();
     const goals = new Map();
     const want = list.map((a) => {
-      const h = a.demoHero ? { ...heroOf(a.address, a.program), race: RACE_FR[a.demoHero.split("-")[0]], cls: CLS_FR[a.demoHero.split("-")[1]] } : heroOf(a.address, a.program);
-      const scout = a.status === "working" && this.act.scene(a.address) === "eclaire" && LISIERE[WORK[h.cls]];
-      const group = a.status === "idle" ? "repos" : scout ? `lisiere-${WORK[h.cls]}` : WORK[h.cls];
-      return { a, h, group, spots: group === "repos" ? REST : scout ? LISIERE[WORK[h.cls]] : SPOTS[group] };
+      const h = heroOf(a.address, a.program, a.demoHero);
+      const scout = a.status === "working" && this.act.scene(a.address) === "eclaire" && LISIERE[h.home];
+      const group = a.status === "idle" ? "repos" : scout ? "vigie" : h.home;
+      return { a, h, group, spots: group === "repos" ? REST : scout ? LISIERE[h.home] : SPOTS[group] };
     });
     // keep a unit on its current spot when it stays in the same group (no shuffling)
     for (const u of want) {
@@ -202,7 +196,7 @@ export default class Place {
       else if (m.goal.join() !== goal.join() && !this.live) { m.x = goal[0]; m.y = goal[1]; m.goal = goal; m.group = u.group; m.legs = []; }
       else if (m.goal.join() !== goal.join()) {
         const here = this.pos(m, t);
-        const speed = HEROES[`${RACE_EN[u.h.race]}-${CLS_EN[u.h.cls]}`]?.speed ?? 42;
+        const speed = HEROES[u.h.key]?.speed ?? 42;
         const pts = route([here.x, here.y], goal);
         m.legs = [];
         let t0 = t;
@@ -215,7 +209,7 @@ export default class Place {
       }
       if (m.legs.length && t >= m.legs[m.legs.length - 1].t1) m.legs = [];
       const p = this.pos(m, t);
-      out.push({ a: u.a, h: u.h, x: p.x, y: p.y, leg: p.leg, key: `${RACE_EN[u.h.race]}-${CLS_EN[u.h.cls]}` });
+      out.push({ a: u.a, h: u.h, x: p.x, y: p.y, leg: p.leg, key: u.h.key });
     }
     for (const k of [...this.mob.keys()]) if (!alive.has(k)) this.mob.delete(k);
     return out;
@@ -445,9 +439,9 @@ export default class Place {
   demo() {
     const sp = spaces()[0];
     // [status, program, hero]: the animated heroes first, then fallbacks
-    const D = [["working", "claude", "orc-mage"], ["blocked", "shell", "human-warrior"], ["done", "opencode", "elf-ranger"], ["idle", "codex", "dwarf-artificer"],
-      ["working", "gemini", "human-priest"], ["working", "claude", "elf-mage"], ["blocked", "aider", "undead-rogue"], ["working", "codex", "orc-artificer"],
-      ["working", "claude", "human-mage"], ["working", "claude", "undead-mage"]];
+    const D = [["working", "claude", "luffy"], ["blocked", "shell", "deckhand"], ["done", "opencode", "nami"], ["idle", "codex", "franky"],
+      ["working", "gemini", "brook"], ["working", "claude", "robin"], ["blocked", "aider", "usopp"], ["working", "codex", "sanji"],
+      ["working", "claude", "zoro"], ["working", "claude", "chopper"]];
     // demo activities (props.demo): combat with a blow every 2.5 s and a failed tool every 20 s, a scout with
     // two familiars, a meditation, a thinker; the scene changes immediately (no file, no anti-zapping wait)
     const n = Date.now();
@@ -477,6 +471,7 @@ export default class Place {
     this.live = shared("sunny.anim") !== false;
     if (!this.live) for (const m of this.mob.values()) m.legs = [];
     let list = agents().map((a) => ({ ...a }));
+    if (!props()?.demo && !this.hidden()) assignCrew(list.map((a) => a.address)); // one crew member each while free ones remain
     if (props()?.demo) list = this.demo(); // screenshots: only the demo heroes, none of the person's agents
     else if (this.hidden()) { // the other village keeps the chronicle; start afresh when shown again
       this.prev = null;

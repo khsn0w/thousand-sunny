@@ -6,3 +6,4 @@ mods/thousand-sunny/jsconfig.json
 tools/village-art/assets/
 tools/village-art/.venv/
 tools/.venv/
+tools/art/*-sheet.png

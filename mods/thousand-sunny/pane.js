@@ -6,7 +6,7 @@
 import { div } from "gpui-kit";
 import { h_flex } from "gpui-base";
 import { panes, props, run } from "herdr";
-import { heroOf, heroTitle, CLASSES, RACE_FR, QUEST, folder } from "./kit.js";
+import { heroOf, heroTitle, QUEST, folder } from "./kit.js";
 import { t } from "./i18n.js";
 import { P, bar, txt, gem, mark, portrait, iconButton } from "./ui.js";
 
