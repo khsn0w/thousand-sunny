@@ -11,3 +11,4 @@ tools/village-art/sea-mock*.png
 tools/village-art/ships-sheet.png
 mods/thousand-sunny/art/posters/*
 !mods/thousand-sunny/art/posters/README.md
+.claude/
