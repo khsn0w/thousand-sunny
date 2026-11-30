@@ -2,7 +2,8 @@
 # Install (or update) Thousand Sunny into the Herdr app's home.
 #
 #   tools/install.sh                 copy the layout, its theme and its mod
-#   tools/install.sh --integrations  also link the activity hook (Claude Code) and plugin (OpenCode)
+#   tools/install.sh --integrations  also plug in the activity hook (Claude Code) and plugin (OpenCode)
+#   tools/install.sh --remove-integrations  unplug them (the layout stays installed)
 #   tools/install.sh --quiet         no output (used by the repo's local Claude Code hook)
 #
 # The repo is the only source: the copy in the Herdr home is real files (Herdr loads images and
@@ -19,6 +20,7 @@ for a in "$@"; do
   case "$a" in
     --quiet) QUIET=1 ;;
     --integrations) INTEGRATIONS=1 ;;
+    --remove-integrations) INTEGRATIONS=-1 ;;
     *) echo "unknown option: $a" >&2; exit 2 ;;
   esac
 done
@@ -46,14 +48,21 @@ done
 say "Thousand Sunny installed in $DEST"
 
 if [ "$INTEGRATIONS" = 1 ]; then
-  # Claude Code: link the hook, then register it in ~/.claude/settings.json (see README)
+  # Claude Code: link the hook and register it in ~/.claude/settings.json (backed up first)
   mkdir -p "$HOME/.claude/hooks"
   ln -sfn "$REPO/integrations/claude-code/sunny-activity.py" "$HOME/.claude/hooks/sunny-activity.py"
-  say "Claude Code hook linked: ~/.claude/hooks/sunny-activity.py (register it in settings.json, see README)"
+  say "Claude Code hook linked: ~/.claude/hooks/sunny-activity.py"
+  python3 "$REPO/tools/claude_hooks.py" add
   # OpenCode: plugins in ~/.config/opencode/plugins load by themselves
   if [ -d "$HOME/.config/opencode" ]; then
     mkdir -p "$HOME/.config/opencode/plugins"
     ln -sfn "$REPO/integrations/opencode/sunny-activity.js" "$HOME/.config/opencode/plugins/sunny-activity.js"
     say "OpenCode plugin linked: ~/.config/opencode/plugins/sunny-activity.js"
   fi
+fi
+
+if [ "$INTEGRATIONS" = -1 ]; then
+  python3 "$REPO/tools/claude_hooks.py" remove
+  rm -f "$HOME/.claude/hooks/sunny-activity.py" "$HOME/.config/opencode/plugins/sunny-activity.js"
+  say "Activity hook and plugin unplugged (what they wrote stays in ~/.local/state/thousand-sunny)"
 fi

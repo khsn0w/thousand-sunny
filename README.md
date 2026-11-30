@@ -46,14 +46,10 @@ after a `git pull`: it installs real files, since Herdr loads images only from r
 
 ### Activity scenes (optional)
 
-The scenes need each agent to say what it is doing. `tools/install.sh --integrations` links a Claude Code
-hook (`~/.claude/hooks/sunny-activity.py`) and an OpenCode plugin. Register the hook in
-`~/.claude/settings.json` for `UserPromptSubmit`, `PreToolUse`, `PostToolUse`, `PostToolUseFailure`,
-`PreCompact`, `SubagentStart`, `SubagentStop`, `Stop`, `SessionStart` and `SessionEnd`, each as:
-
-```json
-{ "hooks": [{ "type": "command", "command": "python3 \"$HOME/.claude/hooks/sunny-activity.py\" 2>/dev/null || true", "timeout": 5 }] }
-```
+The scenes need each agent to say what it is doing. `tools/install.sh --integrations` plugs that in:
+it links a Claude Code hook (`~/.claude/hooks/sunny-activity.py`) and registers it in
+`~/.claude/settings.json` (backed up first, your other settings and hooks untouched), and links an
+OpenCode plugin when OpenCode is installed. `tools/install.sh --remove-integrations` unplugs both.
 
 The hook answers `{"async": true}` at once, never slows Claude down, and does nothing outside Herdr. It
 writes to `~/.local/state/thousand-sunny/`. The mod makes no network calls.
