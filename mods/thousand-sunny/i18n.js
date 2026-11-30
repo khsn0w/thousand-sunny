@@ -40,7 +40,7 @@ const S = {
     village: "Thousand Sunny",
     villageOf: (v) => `aboard the ${v}`,
     pct: (n) => `${n}%`,
-    role: { luffy: "Captain", zoro: "Swordsman", nami: "Navigator", usopp: "Sniper", sanji: "Cook", chopper: "Doctor", robin: "Archaeologist", franky: "Shipwright", brook: "Musician", jinbe: "Helmsman", deckhand: "Deckhand" },
+    role: { luffy: "Straw Hat Pirates", shanks: "Red Hair Pirates", bigmom: "Big Mom Pirates", kaido: "Beasts Pirates", blackbeard: "Blackbeard Pirates", whitebeard: "Whitebeard Pirates", law: "Heart Pirates", kid: "Kid Pirates", buggy: "Buggy Pirates", mihawk: "Hawk-Eye", marine: "Marine patrol" },
     // states
     quest: {
       working: { mot: "Sailing", fr: "sets sail" },
@@ -124,7 +124,7 @@ const S = {
     village: "Thousand Sunny",
     villageOf: (v) => `à bord du ${v}`,
     pct: (n) => `${n} %`,
-    role: { luffy: "Capitaine", zoro: "Sabreur", nami: "Navigatrice", usopp: "Tireur d'élite", sanji: "Cuisinier", chopper: "Médecin", robin: "Archéologue", franky: "Charpentier", brook: "Musicien", jinbe: "Timonier", deckhand: "Matelot" },
+    role: { luffy: "Équipage du Chapeau de paille", shanks: "Équipage du Roux", bigmom: "Équipage de Big Mom", kaido: "Équipage aux Cent Bêtes", blackbeard: "Équipage de Barbe Noire", whitebeard: "Équipage de Barbe Blanche", law: "Équipage du Heart", kid: "Équipage de Kid", buggy: "Équipage du Baggy", mihawk: "Œil de Faucon", marine: "Patrouille de la Marine" },
     quest: {
       working: { mot: "En mer", fr: "met les voiles" },
       blocked: { mot: "Capitaine !", fr: "appelle le capitaine" },

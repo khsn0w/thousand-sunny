@@ -49,21 +49,21 @@ export function folder(cwd) {
 
 // ------------------------------------------------------------------ crew
 
-const CREW_KEYS = Object.keys(CREW).filter((k) => k !== "deckhand");
+const CREW_KEYS = Object.keys(CREW).filter((k) => k !== "marine");
 const ASSIGN = "sunny.crew";
 
-/** The crew member a terminal plays: its assigned one, else one picked from its address. Shells are deckhands. */
+/** The crew member a terminal plays: its assigned one, else one picked from its address. Shells are Marine patrols. */
 export function crewOf(address, program) {
-  if (program?.shell) return "deckhand";
+  if (program?.shell) return "marine";
   const map = shared(ASSIGN) ?? {};
-  return map[address] ?? CREW_KEYS[hash(address) % CREW_KEYS.length];
+  return CREW_KEYS.includes(map[address]) ? map[address] : CREW_KEYS[hash(address) % CREW_KEYS.length];
 }
 
 /** Gives every live agent its own crew member while free ones remain (the shown ship calls it). */
 export function assignCrew(addresses) {
   const before = shared(ASSIGN) ?? {};
   const live = new Set(addresses);
-  const map = Object.fromEntries(Object.entries(before).filter(([a]) => live.has(a)));
+  const map = Object.fromEntries(Object.entries(before).filter(([a, k]) => live.has(a) && CREW_KEYS.includes(k)));
   const taken = new Set(Object.values(map));
   for (const a of addresses) {
     if (map[a]) continue;
@@ -78,7 +78,7 @@ export function assignCrew(addresses) {
 /** Everything that makes a terminal a crew member, stable for its address. `key` names its sprites. */
 export function heroOf(address, program, demoKey) {
   const key = demoKey ?? crewOf(address, program);
-  const c = CREW[key] ?? CREW.deckhand;
+  const c = CREW[key] ?? CREW.marine;
   return { key, name: c.name, role: tbl("role")[key] ?? c.role, home: c.home, prog: program?.name ?? "agent" };
 }
 
@@ -87,8 +87,8 @@ export function heroOf(address, program, demoKey) {
 const BOUNTY_KEY = "sunny.bounty";
 /** Each crew's starting bounty, in berries. */
 const BASE = {
-  luffy: 3_000_000_000, zoro: 1_111_000_000, nami: 366_000_000, usopp: 500_000_000, sanji: 1_032_000_000, chopper: 1_000,
-  robin: 930_000_000, franky: 394_000_000, brook: 383_000_000, jinbe: 1_100_000_000, deckhand: 0,
+  luffy: 3_000_000_000, shanks: 4_048_900_000, bigmom: 4_388_000_000, kaido: 4_611_100_000, blackbeard: 3_996_000_000,
+  whitebeard: 5_046_000_000, law: 3_000_000_000, kid: 3_000_000_000, buggy: 3_189_000_000, mihawk: 3_590_000_000, marine: 0,
 };
 /** Adds `n` successful edits to an agent's bounty (1,000,000 berries each). */
 export function addBounty(address, n) {

@@ -440,9 +440,9 @@ export default class Place {
   demo() {
     const sp = spaces()[0];
     // [status, program, hero]: the animated heroes first, then fallbacks
-    const D = [["working", "claude", "luffy"], ["blocked", "shell", "deckhand"], ["done", "opencode", "nami"], ["idle", "codex", "franky"],
-      ["working", "gemini", "brook"], ["working", "claude", "robin"], ["blocked", "aider", "usopp"], ["working", "codex", "sanji"],
-      ["working", "claude", "zoro"], ["working", "claude", "chopper"]];
+    const D = [["working", "claude", "luffy"], ["blocked", "shell", "marine"], ["done", "opencode", "shanks"], ["idle", "codex", "bigmom"],
+      ["working", "gemini", "kaido"], ["working", "claude", "law"], ["blocked", "aider", "buggy"], ["working", "codex", "whitebeard"],
+      ["working", "claude", "kid"], ["working", "claude", "blackbeard"]];
     // demo activities (props.demo): combat with a blow every 2.5 s and a failed tool every 20 s, a scout with
     // two familiars, a meditation, a thinker; the scene changes immediately (no file, no anti-zapping wait)
     const n = Date.now();

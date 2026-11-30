@@ -63,28 +63,28 @@ INK = '#1a1410'
 
 # ------------------------------------------------------------------ the crew
 CREW = {
-    'luffy': dict(name='Luffy', role='Captain', home='mer', skin=SKIN, hair='#1c1a22', top='#d8282e', bottom='#2f5fb0', shoes='#c89a5a',
+    'luffy': dict(name='Luffy', role='Straw Hat Pirates', home='mer', skin=SKIN, hair='#1c1a22', top='#d8282e', bottom='#2f5fb0', shoes='#c89a5a',
                   bare_legs=True, hairstyle='spiky', hat='straw', open_top=True, prop='stretch', scar=True),
-    'zoro': dict(name='Zoro', role='Swordsman', home='mer', skin='#e8b88a', hair='#3fa04a', top='#f2efe6', bottom='#1f2430', shoes='#2a2a2a',
-                 hairstyle='short', sash='#3f8a34', swords=True, prop='sword'),
-    'nami': dict(name='Nami', role='Navigator', home='mer', skin=SKIN, hair='#f08a24', top='#6fb8e8', bottom='#2a3e7a', shoes='#c89a5a',
-                 hairstyle='long', skirt=True, bare_legs=True, prop='staff'),
-    'usopp': dict(name='Usopp', role='Sniper', home='mer', skin='#9a6a44', hair='#1c1a22', top='#f2efe6', bottom='#7a5a32', shoes='#5a3a1e',
-                  hairstyle='curly', bandana='#b0a040', goggles=True, nose=True, overalls=True, prop='hammer'),
-    'sanji': dict(name='Sanji', role='Cook', home='mer', skin=SKIN, hair='#f2d040', top='#1f2430', bottom='#1f2430', shoes='#1a1410',
-                  hairstyle='fringe', tie='#3a6ad8', brow=True, prop='pan'),
-    'chopper': dict(name='Chopper', role='Doctor', home='mer', skin='#9a6436', hair='#9a6436', top='#9a6436', bottom='#3a6ad8', shoes='#5a3a1e',
-                    hairstyle='none', hat='tophat', small=True, muzzle='#e0bc8e', bluenose=True, antlers=True, prop='book'),
-    'robin': dict(name='Robin', role='Archaeologist', home='mer', skin='#f0c090', hair='#141420', top='#6b3a8a', bottom='#2a2438', shoes='#1a1410',
-                  hairstyle='long', prop='book2'),
-    'franky': dict(name='Franky', role='Shipwright', home='mer', skin=SKIN, hair='#3ab0f0', top='#e8402e', bottom='#2f5fb0', shoes='#1a1410',
-                   hairstyle='pompadour', glasses=True, big=True, open_top=True, bare_legs=True, briefs=True, flowers=True, prop='wrench'),
-    'brook': dict(name='Brook', role='Musician', home='mer', skin='#f2ead6', hair='#141418', top='#1f1f2a', bottom='#1f1f2a', shoes='#1a1410',
-                  hairstyle='afro', skull=True, prop='violin'),
-    'jinbe': dict(name='Jinbe', role='Helmsman', home='mer', skin='#5a8ad0', hair='#141418', top='#2c3e8a', bottom='#2c3e8a', shoes='#5a3a1e',
-                  hairstyle='bun', big=True, sash='#e8b030', tusks=True, prop='punch'),
-    'deckhand': dict(name='Deckhand', role='Deckhand', home='marine', skin=SKIN, hair='#5a3a1e', top='#f2efe6', bottom='#6a4a2a', shoes='#3a2a1a',
-                     hairstyle='short', bandana='#c8262e', stripes='#2f5fb0', prop='mop'),
+    'shanks': dict(name='Shanks', role='Red Hair Pirates', home='mer', skin=SKIN, hair='#c8262e', top='#f2efe6', bottom='#6a4a2a', shoes='#2a2a2a',
+                   hairstyle='short', cape='#1c1a22', eyescar=True, open_top=True, prop='sword'),
+    'bigmom': dict(name='Big Mom', role='Big Mom Pirates', home='mer', skin='#f6c79a', hair='#f08ab8', top='#f6f0f4', bottom='#d84a7a', shoes='#2a2a2a',
+                   hairstyle='afro', big=True, hat='tricorn', lips=True, skirt=True, prop='punch'),
+    'kaido': dict(name='Kaido', role='Beasts Pirates', home='mer', skin='#e8b88a', hair='#1c1a22', top='#6a3a8a', bottom='#4a3a6a', shoes='#2a2a2a',
+                  hairstyle='long', big=True, horns=True, beard='#1c1a22', sash='#c8a040', prop='punch'),
+    'blackbeard': dict(name='Blackbeard', role='Blackbeard Pirates', home='mer', skin='#d8a070', hair='#1c1a22', top='#f2efe6', bottom='#2a2a3a', shoes='#2a2a2a',
+                       hairstyle='curly', bandana='#2a2a3a', big=True, beard='#1c1a22', cape='#1c1a22', prop='punch'),
+    'whitebeard': dict(name='Whitebeard', role='Whitebeard Pirates', home='mer', skin='#e8b88a', hair='#e8e2d0', top='#3a5a3a', bottom='#2a2a3a', shoes='#2a2a2a',
+                       hairstyle='none', bandana='#1c1a22', big=True, mustache='#f2efe6', cape='#f2efe6', prop='sword'),
+    'law': dict(name='Law', role='Heart Pirates', home='mer', skin='#e8b88a', hair='#1c1a22', top='#f2c230', bottom='#6a5a4a', shoes='#2a2a2a',
+                hairstyle='short', hat='spotted', goatee=True, prop='sword'),
+    'kid': dict(name='Kid', role='Kid Pirates', home='mer', skin=SKIN, hair='#d8282e', top='#3a2a2a', bottom='#2a2a3a', shoes='#2a2a2a',
+                hairstyle='spiky', goggles=True, cape='#a8302a', lips=True, prop='punch'),
+    'buggy': dict(name='Buggy', role='Buggy Pirates', home='mer', skin='#f2e6da', hair='#3a6ad8', top='#d8282e', bottom='#3a2a5a', shoes='#2a2a2a',
+                  hairstyle='long', hat='tricorn', clownnose=True, cape='#d8282e', prop='sword'),
+    'mihawk': dict(name='Mihawk', role='Hawk-Eye', home='mer', skin='#e8b88a', hair='#1c1a22', top='#1c1a22', bottom='#1c1a22', shoes='#2a2a2a',
+                   hairstyle='short', hat='plume', mustache='#1c1a22', yelloweyes=True, prop='sword'),
+    'marine': dict(name='Marine', role='Marine patrol', home='marine', skin=SKIN, hair='#5a3a1e', top='#f2efe6', bottom='#2e5fa8', shoes='#2a2a2a',
+                   hairstyle='short', hat='cap', capcol='#f2efe6', capband='#2e5fa8', stripes='#2e5fa8', prop='sword'),
 }
 
 
@@ -178,6 +178,8 @@ def draw(key, pose):
         s.r(cx - 3, hy1 - 3, cx + 3, hy1, c['skin'])
     face(s, c, cx + pose.look, hy0, hy1, pose)
     hair(s, c, hx0, hy0, hx1, hy1, cx)
+    if c.get('horns'):
+        s.poly([(hx0 + 1, hy0 + 2), (hx0 + 4, hy0 + 2), (hx0 - 2, hy0 - 8)], '#f2ead6'); s.poly([(hx1 - 4, hy0 + 2), (hx1 - 1, hy0 + 2), (hx1 + 2, hy0 - 8)], '#f2ead6')
     hats(s, c, hx0, hy0, hx1, hy1, cx)
     return outline(s.im)
 
@@ -204,6 +206,21 @@ def face(s, c, cx, hy0, hy1, pose):
         s.p(cx - 4, ey - 2, INK); s.p(cx - 2, ey - 3, INK); s.p(cx - 3, ey - 3, INK)
     if c.get('scar'):
         s.p(cx - 4, ey + 3, '#c8262e')
+    if c.get('eyescar'):
+        for k in range(3): s.p(cx - 5 + k, ey - 2 + k * 2, '#c8262e')
+    if c.get('yelloweyes'):
+        s.p(cx - 3, ey + 1, '#ffd23f'); s.p(cx + 3, ey + 1, '#ffd23f')
+    if c.get('clownnose'):
+        s.e(cx - 2, ey + 2, cx + 2, ey + 6, '#e8262e')
+    if c.get('lips'):
+        s.r(cx - 2, ey + 6, cx + 3, ey + 7, '#c8264e')
+    if c.get('beard'):
+        s.poly([(cx - 6, ey + 4), (cx + 6, ey + 4), (cx + 3, ey + 11), (cx - 3, ey + 11)], c['beard'])
+        s.r(cx - 2, ey + 6, cx + 2, ey + 7, '#c8264e' if c.get('lips') else shade(c['skin'], 0.5))
+    if c.get('mustache'):
+        s.poly([(cx - 1, ey + 5), (cx - 9, ey + 1), (cx - 6, ey + 6)], c['mustache']); s.poly([(cx + 1, ey + 5), (cx + 9, ey + 1), (cx + 6, ey + 6)], c['mustache'])
+    if c.get('goatee'):
+        s.r(cx - 1, ey + 7, cx + 2, ey + 10, '#1c1a22')
     if c.get('nose'):
         s.r(cx - 9, ey + 3, cx - 1, ey + 5, c['skin']); s.p(cx - 9, ey + 4, shade(c['skin'], 0.7))
     if c.get('bluenose'):
@@ -257,6 +274,16 @@ def hats(s, c, hx0, hy0, hx1, hy1, cx):
         s.r(hx0 - 1, hy0 + 2, hx1 + 1, hy0 + 4, '#e86a9a')
         s.r(cx - 5, hy0 - 6, cx + 5, hy0 + 3, '#e86a9a')
         s.r(cx - 1, hy0 - 4, cx + 1, hy0 + 1, '#ffffff'); s.r(cx - 3, hy0 - 3, cx + 3, hy0 - 1, '#ffffff')
+    elif hat == 'tricorn':
+        s.poly([(hx0 - 5, hy0 + 4), (hx1 + 5, hy0 + 4), (cx + 4, hy0 - 6), (cx - 4, hy0 - 6)], '#1c1a22')
+        s.r(hx0 - 4, hy0 + 2, hx1 + 4, hy0 + 4, '#c8a040')
+        s.p(cx, hy0 - 2, '#efe2c0'); s.p(cx - 1, hy0 - 1, '#efe2c0'); s.p(cx + 1, hy0 - 1, '#efe2c0')
+    elif hat == 'spotted':
+        s.e(hx0 - 1, hy0 - 4, hx1 + 1, hy0 + 7, '#f2efe6'); s.r(hx0 - 1, hy0 + 3, hx1 + 1, hy0 + 6, '#f2efe6')
+        for (x, y) in ((cx - 4, hy0 - 1), (cx + 2, hy0), (cx - 1, hy0 + 3), (cx + 5, hy0 + 4), (cx - 6, hy0 + 4)): s.r(x, y, x + 2, y + 2, '#7a5a3a')
+    elif hat == 'plume':
+        s.e(hx0 - 6, hy0 + 1, hx1 + 6, hy0 + 6, '#1c1a22'); s.r(cx - 5, hy0 - 4, cx + 5, hy0 + 3, '#1c1a22')
+        s.l((cx + 4, hy0 - 2), (cx + 11, hy0 - 9), '#f2efe6', 2)
     elif hat == 'cap':
         s.r(hx0, hy0 - 1, hx1, hy0 + 4, c['capcol']); s.r(hx0 - 2, hy0 + 3, cx, hy0 + 5, c['capcol'])
         s.r(hx0, hy0 + 2, hx1, hy0 + 4, c.get('capband', c['capcol']))
@@ -382,37 +409,22 @@ def portraits(key, stand):
 
 
 def main():
-    if os.path.isdir(OUT): shutil.rmtree(OUT)
-    os.makedirs(OUT)
+    """Portraits of every captain, then heros-data.js: the ships' sprite index (tools/village-art/ships.py) and CREW."""
     if os.path.isdir(UI): shutil.rmtree(UI)
     os.makedirs(UI)
-    index = {}
-    box = {'w': CW * LOG, 'h': CH * LOG, 'ax': FX * LOG, 'ay': FY * LOG}
     for key in CREW:
-        fr = anims(key)
-        d = os.path.join(OUT, key); os.makedirs(d)
-        put(fr['stand'][0], os.path.join(d, 'stand'))
-        entry = {'stand': dict(box), 'anims': {}, 'speed': 70 if not CREW[key].get('small') else 55}
-        for an, frames in fr.items():
-            if an == 'stand': continue
-            os.makedirs(os.path.join(d, an))
-            for i, im in enumerate(frames): put(im, os.path.join(d, an, f'{i:02d}'))
-            entry['anims'][an] = dict(box, fps=FPS[an], n=len(frames))
-        for mname, base in MIRROR.items():
-            os.makedirs(os.path.join(d, mname))
-            for i, im in enumerate(fr[base]): put(im.transpose(Image.FLIP_LEFT_RIGHT), os.path.join(d, mname, f'{i:02d}'))
-            entry['anims'][mname] = dict(box, fps=FPS[base], n=len(fr[base]), ax=(CW - 1 - FX) * LOG)
-        portraits(key, fr['stand'][0])
-        index[key] = entry
+        portraits(key, draw(key, Pose()))
+    ships = os.path.join(HERE, '..', 'village-art', 'assets', 'ships.json')
+    index = json.load(open(ships)) if os.path.exists(ships) else {}
     with open(os.path.join(MOD, 'heros-data.js'), 'w') as f:
-        f.write('// Generated by tools/art/crew.py: the crew sprites in art/heros/. Re-run to update.\n')
-        f.write('// Per crew member: stand {w,h,ax,ay} (logical px, feet anchor); anims {name: {n, fps, w, h, ax, ay}}; speed (px/s).\n')
+        f.write('// Generated by tools/art/crew.py from tools/village-art/ships.py\'s index: the ships in art/heros/. Re-run both to update.\n')
+        f.write('// Per crew: stand {w,h,ax,ay} (logical px, waterline anchor); anims {name: {n, fps, w, h, ax, ay}}; speed (px/s).\n')
         f.write('export const HEROES = {\n' + ',\n'.join(f'  {json.dumps(k)}: {json.dumps(v)}' for k, v in index.items()) + '\n};\n')
         meta = {k: {kk: v[kk] for kk in ('name', 'role', 'home')} for k, v in CREW.items()}
-        f.write('/** Who each crew member is: display name, role and home station (lieux.js SPOTS key). */\n')
+        f.write('/** Who each crew is: its captain\'s name, the crew name and its home (lieux.js SPOTS key). */\n')
         f.write('export const CREW = ' + json.dumps(meta, indent=1) + ';\n')
     sheet()
-    print('ok', len(index), 'crew')
+    print('ok', len(CREW), 'captains,', len(index), 'ships')
 
 
 def sheet():
