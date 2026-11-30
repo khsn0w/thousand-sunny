@@ -25,9 +25,9 @@ Line, its ship drawn on an isometric pixel-art sea map, its captain on a wanted 
 - **Immersive mode** (header button or ctrl-shift-i) swaps the map and the terminal.
 - **Days and nights** follow your clock. French or English, picked from your system language.
 
-| Wanted board | Immersive mode |
+| Wanted board | Crews at sea |
 |---|---|
-| ![Wanted posters](docs/board.png) | ![Immersive mode](docs/immersive.png) |
+| ![Wanted posters](docs/board.png) | ![Crews at sea](docs/sea.png) |
 
 ## Install
 
