@@ -20,8 +20,10 @@ Line, its ship drawn on an isometric pixel-art sea map, its captain on a wanted 
   the story: coated in a bubble, they dive past Fishman Island and rise on the other side.
 - **The sea lives on its own.** A merchant ship sails by day, a Marine patrol with a lantern by night,
   gulls circle the islands, fish leap, and a whale surfaces at dawn.
-- **The board pins a real-looking wanted poster per agent**, with its captain as a voxel bust, grouped by island (space). Bounties
-  start at each captain's and grow by ฿1,000,000 per successful edit.
+- **The board pins a wanted poster per agent**, grouped by island (space). Drop your own poster images in
+  `mods/thousand-sunny/art/posters/` (see its README; none ship with the repo) and the board uses them, as in
+  the screenshot. Without them it draws its own poster with the captain as a voxel bust, and the bounty grows by
+  ฿1,000,000 per successful edit.
 - **Immersive mode** (header button or ctrl-shift-i) swaps the map and the terminal.
 - **Days and nights** follow your clock. French or English, picked from your system language.
 
