@@ -9,15 +9,18 @@ import { div, image, svg } from "gpui-kit";
 import { CREATURES } from "./creatures-data.js";
 import { FRONTS } from "./monde-data.js";
 import { t as tr } from "./i18n.js";
+import { plan } from "./nav.js";
 
 const CRE = "mods/thousand-sunny/art/creatures";
 const ART = "mods/thousand-sunny/art";
 const TICK = 1000;
 
 const day = (ph) => ph === "jour" || ph === "aube" || ph === "crepuscule";
+/** Stops joined by courses round the islands (nav.js); a stop is [x, y, true], a point on the way [x, y]. */
+const lane = (stops) => stops.flatMap((b, i) => (i === 0 ? [[...b, true]] : [...plan(stops[i - 1], b).slice(1, -1), [...b, true]]));
 const WALKERS = [
-  { id: "marchand", when: (ph) => day(ph), speed: 14, route: [[1250, 330], [1500, 325], [1800, 330], [2100, 325], [2450, 335]] },
-  { id: "garde", when: (ph) => !day(ph) || ph === "crepuscule", speed: 12, lantern: true, route: [[980, 300], [1250, 325], [1600, 320], [2000, 330]] },
+  { id: "marchand", when: (ph) => day(ph), speed: 14, route: lane([[1250, 330], [1500, 345], [1800, 330], [2100, 325], [2450, 335]]) },
+  { id: "garde", when: (ph) => !day(ph) || ph === "crepuscule", speed: 12, lantern: true, route: lane([[980, 300], [1250, 325], [1600, 320], [2000, 330]]) },
 ];
 const GULLS = [[300, 90], [1420, 60], [2250, 70]];
 const WHALE = [2050, 385];
@@ -77,7 +80,7 @@ export class Ambiance {
   /** The next leg: a pause at a stop (2-7 s), then on to the neighbouring stop (back at the ends). */
   next(w, m, now) {
     const here = m.leg.b;
-    if (!m.paused) {
+    if (!m.paused && here[2]) { // only at a stop, not at each turn of the course
       m.paused = true;
       const wait = 2000 + ((now / 7) % 5000);
       m.leg = { a: here, b: here, t0: now, t1: now + wait };

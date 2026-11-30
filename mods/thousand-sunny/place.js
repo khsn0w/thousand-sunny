@@ -17,13 +17,15 @@ import { agents, spaces, run, setAgentOrder, props, focused, layout, shared, set
 import { UI, C, hash, clip, heroOf, heroTitle, guards, QUEST, sky, stop, assignCrew, boardWidth } from "./kit.js";
 import { WORLD, TILES, FRONTS } from "./monde-data.js";
 import { HEROES } from "./heros-data.js";
-import { SPOTS, REST, PATHS, BUILDINGS, market, SMOKE, GLOWS, LISIERE } from "./lieux.js";
+import { SPOTS, REST, BUILDINGS, market, SMOKE, GLOWS, LISIERE } from "./lieux.js";
 import { t as tr, detectLang } from "./i18n.js";
 import { Activites } from "./activite.js";
 import { Ambiance, behind } from "./ambiance.js";
 import { DEMO_LOG } from "./demo.js";
 import { commandPanel, MINI_INSET } from "./commande.js";
 import { EXT } from "./terre-data.js";
+import { free, spaced } from "./nav.js";
+import { course } from "./flotte.js";
 
 const ART = "mods/thousand-sunny/art";
 const MONDE = `${ART}/monde`;
@@ -42,59 +44,7 @@ const placeName = (h) => BUILDINGS[h.home]?.nom ?? market();
 /** The island a working scene sails to (reading: Ohara, tests: Kuraigana, compacting: Skypiea). */
 const ISLAND_OF = { eclaire: "ohara", test: "kuraigana", medite: "skypiea" };
 
-// ------------------------------------------------------------------ the walk graph
-
-const dist = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
-const key = (p) => `${p[0]},${p[1]}`;
-const SEGS = PATHS.flatMap((pl) => pl.slice(1).map((b, i) => [pl[i], b]));
-const NODES = new Map(PATHS.flat().map((p) => [key(p), p]));
-const EDGES = new Map([...NODES.keys()].map((k) => [k, []]));
-for (const [a, b] of SEGS) { EDGES.get(key(a)).push(b); EDGES.get(key(b)).push(a); }
-
-/** The closest point of the graph to p, floors weighted so a deck point never snaps to another floor. */
-function onGraph(p) {
-  let best = null;
-  for (const [a, b] of SEGS) {
-    const dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy;
-    const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L2));
-    const q = [a[0] + t * dx, a[1] + t * dy];
-    const d = Math.hypot(p[0] - q[0], (p[1] - q[1]) * 4);
-    if (!best || d < best.d) best = { d, p: q, a, b };
-  }
-  return best;
-}
-
-/** Shortest node path from the entry segment of `from` to the exit segment of `to` (Dijkstra). */
-function shortest(from, to) {
-  const d = new Map([[key(from.a), dist(from.p, from.a)], [key(from.b), dist(from.p, from.b)]]);
-  const prev = new Map();
-  const done = new Set();
-  const goal = new Map([[key(to.a), dist(to.a, to.p)], [key(to.b), dist(to.b, to.p)]]);
-  let end = null, endCost = Infinity;
-  for (;;) {
-    let k = null;
-    for (const [n, c] of d) if (!done.has(n) && (k === null || c < d.get(k))) k = n;
-    if (k === null) break;
-    done.add(k);
-    if (goal.has(k) && d.get(k) + goal.get(k) < endCost) { end = k; endCost = d.get(k) + goal.get(k); }
-    for (const nb of EDGES.get(k)) {
-      const c = d.get(k) + dist(NODES.get(k), nb);
-      if (!d.has(key(nb)) || c < d.get(key(nb))) { d.set(key(nb), c); prev.set(key(nb), k); }
-    }
-  }
-  const pts = [];
-  for (let k = end; k; k = prev.get(k)) pts.unshift(NODES.get(k));
-  return pts;
-}
-
-/** Points from a to b: straight on the same floor when close, else along decks, stairs and ladders. */
-function route(a, b) {
-  if (dist(a, b) < 170 && Math.abs(a[1] - b[1]) < 12) return [a, b];
-  const ra = onGraph(a), rb = onGraph(b);
-  const sameSeg = ra.a === rb.a && ra.b === rb.b;
-  const pts = sameSeg ? [a, ra.p, rb.p, b] : [a, ra.p, ...shortest(ra, rb), rb.p, b];
-  return pts.filter((p, i) => i === 0 || dist(p, pts[i - 1]) > 2);
-}
+// ------------------------------------------------------------------ sailing: nav.js plans courses, flotte.js keeps ships apart
 
 /** Walk anim for a step: towards the viewer = walk_dl (mirrored: walk_dr), away = walk_ur (walk_ul). */
 const walkAnim = (dx, dy) => (dy > 0 || (dy === 0 && dx < 0) ? (dx <= 0 ? "walk_dl" : "walk_dr") : (dx >= 0 ? "walk_ur" : "walk_ul"));
@@ -156,7 +106,7 @@ export default class Place {
   /** Where a unit is at time t, and the leg it walks (null when standing). */
   pos(m, t) {
     for (const l of m.legs) {
-      if (t < l.t0) return { x: l.a[0], y: l.a[1], leg: l };
+      if (t < l.t0) return { x: l.a[0], y: l.a[1], leg: null }; // waiting for the way to clear
       if (t < l.t1) {
         const k = (t - l.t0) / (l.t1 - l.t0);
         return { x: l.a[0] + (l.b[0] - l.a[0]) * k, y: l.a[1] + (l.b[1] - l.a[1]) * k, leg: l };
@@ -181,8 +131,9 @@ export default class Place {
     }
     for (const u of want) {
       if (goals.has(u.a.address)) continue;
-      let g = u.spots.find((p) => !taken.has(p.join()));
-      if (!g) { const k = taken.size; const base = u.spots[k % u.spots.length]; g = [base[0] + 18 * (1 + Math.floor(k / u.spots.length)), base[1] + 6]; }
+      const berths = [...taken].map((k) => k.split(",").map(Number));
+      const want = u.spots.find((p) => !taken.has(p.join())) ?? u.spots[taken.size % u.spots.length];
+      const g = spaced(free(want), berths);
       taken.add(g.join());
       goals.set(u.a.address, g);
     }
@@ -197,16 +148,12 @@ export default class Place {
       else if (m.goal.join() !== goal.join() && !this.live) { m.x = goal[0]; m.y = goal[1]; m.goal = goal; m.group = u.group; m.legs = []; }
       else if (m.goal.join() !== goal.join()) {
         const here = this.pos(m, t);
-        const speed = HEROES[u.h.key]?.speed ?? 42;
-        const pts = route([here.x, here.y], goal);
-        m.legs = [];
-        let t0 = t;
-        for (let i = 1; i < pts.length; i++) {
-          const t1 = t0 + (dist(pts[i - 1], pts[i]) / speed) * 1000;
-          m.legs.push({ a: pts[i - 1], b: pts[i], t0, t1 });
-          t0 = t1;
-        }
-        m.x = goal[0]; m.y = goal[1]; m.goal = goal; m.group = u.group;
+        const others = [...this.mob].filter(([k]) => k !== addr).map(([, o]) => o);
+        const berths = [...goals].filter(([k]) => k !== addr).map(([, g]) => g);
+        const c = course([here.x, here.y], goal, HEROES[u.h.key]?.speed ?? 42, t, others, berths);
+        goals.set(addr, c.goal); // may be a berth off another ship's way
+        m.legs = c.legs;
+        m.x = c.goal[0]; m.y = c.goal[1]; m.goal = goal; m.group = u.group;
       }
       if (m.legs.length && t >= m.legs[m.legs.length - 1].t1) m.legs = [];
       const p = this.pos(m, t);
@@ -507,7 +454,7 @@ export default class Place {
       const an = this.anim(u);
       const animate = this.live && !hidden && visible(u) && an.frames && (!ONLY_SELECTED || u === sel);
       u.animate = animate;
-      if (animate || u.leg) this.anims.push({ addr: u.a.address, fps: animate ? an.info.fps : 0, n: an.info.n ?? 1, ph: hash(u.a.address) % 997 });
+      if (animate || u.leg || this.mob.get(u.a.address)?.legs.length) this.anims.push({ addr: u.a.address, fps: animate ? an.info.fps : 0, n: an.info.n ?? 1, ph: hash(u.a.address) % 997 });
     }
     this.tick(cx, !hidden && this.anims.length > 0);
     this.sig = this.frameSig(t);

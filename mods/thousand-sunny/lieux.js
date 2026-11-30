@@ -1,7 +1,6 @@
 // Where things are on the sea map (art/monde, 3000x400 logical px, baked by tools/village-art/sea.py).
-// Hand-edited: where ships anchor at each island (keel points), the sea lanes they sail (a graph whose
-// polylines share exact vertices where they meet), island hit boxes (tooltip, double-click to recruit)
-// and the night glows.
+// Hand-edited: where ships anchor at each island (keel points; nav.js moves one off land if needed),
+// island hit boxes (tooltip, double-click to recruit) and the night glows. Ships' courses: nav.js.
 
 import { t } from "./i18n.js";
 
@@ -20,11 +19,6 @@ export const LISIERE = new Proxy({}, { get: () => SPOTS.ohara });
 /** Sabaody: idle crews lie at anchor round the mangroves. FIRE is its centre (kept for the glow table). */
 export const FIRE = [300, 290];
 export const REST = [[180, 345], [280, 375], [380, 360], [130, 270], [410, 260], [210, 215], [90, 330], [340, 210]];
-
-/** The sea lanes: one long lane, through the Red Line's sea gate, and short legs off it. */
-export const PATHS = [
-  [[60, 330], [300, 335], [470, 320], [640, 300], [800, 292], [960, 300], [1200, 320], [1650, 320], [2050, 320], [2500, 320], [2950, 320]],
-];
 
 const isle = (key, box) => ({ get nom() { return t("building")[key]; }, box });
 /** Island hit boxes [x, y, w, h] and names (in the current language). */

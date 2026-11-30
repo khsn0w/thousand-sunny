@@ -210,11 +210,33 @@ def palm_isle():
     return v
 
 
+WATERLINE = 10  # world units: what is built below this blocks ships
+
+
+def footprint(v, r):
+    """Where the model meets the sea, in sprite pixels: voxel columns filled near the waterline (so arches such
+    as the Red Line's sea gate stay open), projected to z=0. sea.py turns these into the ships' no-go zones."""
+    low = max(1, int(np.ceil((WATERLINE - v.o[2]) / v.vs)))
+    cols = np.argwhere((v.m[:, :, :low] > 0).any(axis=2))
+    x = (cols[:, 0] + 0.5) * v.vs + v.o[0]
+    y = (cols[:, 1] + 0.5) * v.vs + v.o[1]
+    hh, ww = r['color'].shape[:2]
+    out = np.zeros((hh, ww, 4), np.uint8)
+    ax, ay = r['anchor']
+    for du, dv in ((0, 0), (0.5, 0.25), (-0.5, 0.25), (0, 0.5)):
+        px = np.round(ax + S_B * (x - y) + du).astype(int)
+        py = np.round(ay + S_B * (x + y) / 2 + dv).astype(int)
+        ok = (px >= 0) & (px < ww) & (py >= 0) & (py < hh)
+        out[py[ok], px[ok], 3] = 255
+    return out
+
+
 def build(name):
     t = time.time()
     engine.VS_DEFAULT[0] = 1 / S_B
     v = B[name]()
     r = trim(render(v, PAL, S=S_B))
+    r['foot'] = footprint(v, r)
     print(name, 'rendered', r['color'].shape, 'anchor', r['anchor'], f'{time.time() - t:.1f}s', flush=True)
     return r
 
@@ -230,5 +252,6 @@ if __name__ == '__main__':
         save2x(r['emis'], f'{OUT}/b-{name}-night.png')
         save2x(r['nightlit'], f'{OUT}/b-{name}-nightlit.png')
         save2x(r['cast'], f'{OUT}/b-{name}-cast.png')
+        save2x(r['foot'], f'{OUT}/b-{name}-foot.png')
         meta['b-' + name] = {'w': int(r['color'].shape[1]), 'h': int(r['color'].shape[0]), 'ax': int(r['anchor'][0]), 'ay': int(r['anchor'][1])}
         json.dump(meta, open(OUT + '/meta.json', 'w'), indent=1)
