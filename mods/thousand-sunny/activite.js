@@ -35,7 +35,7 @@ const FRESH = 15 * 60_000; // an activity file older than this is ignored
 const BLOWS = 4; // successful edits to fell a creature
 const BOSS_BLOWS = 8; // the troll's
 const BOSS_AFTER = 3; // failed tools in a task before the troll comes
-const SPECIES = ["diablotin", "loup", "gobelin", "sanglier", "golem", "spectre"];
+const SPECIES = ["seaking", "warship", "kraken"];
 /** Each district's own beasts. Mages (Claude Code) draw from the whole pool; the others (OpenCode = ranger
  *  at the barn, via integrations/opencode/sunny-activity.js) from their district's. */
 export const DISTRICT = {};
@@ -144,7 +144,7 @@ export class Activites {
     if (coups > h.coups) {
       const B = blowsFor(s);
       const before = Math.floor(h.coups / B), after = Math.floor(coups / B);
-      if (after > before) h.felled.push({ species: boss(s) ? "troll" : species(addr, s.tache, before, cls), at: now });
+      if (after > before) h.felled.push({ species: boss(s) ? "amiral" : species(addr, s.tache, before, cls), at: now });
       if (!addr.startsWith("demo-")) addBounty(addr, coups - h.coups);
       h.coups = coups;
       h.at = now;
@@ -173,15 +173,15 @@ export class Activites {
       // two ravens circling above the scout (two flight frames crossfading = wing beats)
       for (let k = 0; k < 2; k++) {
         const per = 5200 + k * 1700, cx0 = -40 + k * 30, cy0 = head - 34 - k * 14;
-        const R = CREATURES.corbeau;
+        const R = CREATURES.mouette;
         if (!R) break;
         const f0 = R.vol0, f2 = R.vol2;
         // a zero-size anchor (the bird's centre) moving on a loose ellipse; both frames centred on it
         out.push(div().absolute().left(cx0).top(cy0).w(0).h(0)
           .loop("left", { from: cx0 - 30, to: cx0 + 60, period: per })
           .loop("top", { from: cy0 - 8, to: cy0 + 8, period: per / 2.3 })
-          .child(image(`${CRE}/corbeau/vol2${sfx}.png`).absolute().left(-f2.w / 2).top(-f2.h / 2).w(f2.w).h(f2.h).loop("opacity", { from: 7, to: -6, period: 260 + k * 40, easing: "linear" }))
-          .child(image(`${CRE}/corbeau/vol0${sfx}.png`).absolute().left(-f0.w / 2).top(-f0.h / 2).w(f0.w).h(f0.h)
+          .child(image(`${CRE}/mouette/vol2${sfx}.png`).absolute().left(-f2.w / 2).top(-f2.h / 2).w(f2.w).h(f2.h).loop("opacity", { from: 7, to: -6, period: 260 + k * 40, easing: "linear" }))
+          .child(image(`${CRE}/mouette/vol0${sfx}.png`).absolute().left(-f0.w / 2).top(-f0.h / 2).w(f0.w).h(f0.h)
             .loop("opacity", { from: -6, to: 7, period: 260 + k * 40, easing: "linear" })));
       }
     }
@@ -217,14 +217,14 @@ export class Activites {
       says.push([tr("sealed"), C.goldLight, C.woodDark]);
     }
     // git push: a carrier pigeon takes off east and flies out of the village
-    const P = CREATURES.pigeon;
+    const P = CREATURES.newscoo;
     if (P && recent(s?.pushT, 7000)) {
       const f0 = P.vol0, f1 = P.vol1;
       out.push(div().absolute().left(0).top(head - 10).w(0).h(0)
         .loop("left", { from: 0, to: 900, period: 7000, easing: "linear" })
         .loop("top", { from: head - 10, to: head - 120, period: 7000, easing: "linear" })
-        .child(image(`${CRE}/pigeon/vol1-g${sfx}.png`).absolute().left(-f1.w / 2).top(-f1.h / 2).w(f1.w).h(f1.h).loop("opacity", { from: 7, to: -6, period: 240, easing: "linear" }))
-        .child(image(`${CRE}/pigeon/vol0-g${sfx}.png`).absolute().left(-f0.w / 2).top(-f0.h / 2).w(f0.w).h(f0.h)
+        .child(image(`${CRE}/newscoo/vol1-g${sfx}.png`).absolute().left(-f1.w / 2).top(-f1.h / 2).w(f1.w).h(f1.h).loop("opacity", { from: 7, to: -6, period: 240, easing: "linear" }))
+        .child(image(`${CRE}/newscoo/vol0-g${sfx}.png`).absolute().left(-f0.w / 2).top(-f0.h / 2).w(f0.w).h(f0.h)
           .loop("opacity", { from: -6, to: 7, period: 240, easing: "linear" })));
       if (Date.now() - s.pushT < 3500) says.push([tr("sent"), C.parch, C.woodDark]);
     }
@@ -262,10 +262,10 @@ export class Activites {
 
   /** The training dummy: struck while the tests run, knocked over when they pass. */
   dummy(u, s, sfx, side) {
-    const D = CREATURES.mannequin;
+    const D = CREATURES.bouee;
     if (!D) return [];
     const g = side > 0 ? "" : "-g";
-    const at = (pose) => { const p = D[pose]; return image(`${CRE}/mannequin/${pose}${g}${sfx}.png`).absolute().left(-p.ax).top(-p.ay + 4).w(p.w).h(p.h); };
+    const at = (pose) => { const p = D[pose]; return image(`${CRE}/bouee/${pose}${g}${sfx}.png`).absolute().left(-p.ax).top(-p.ay + 4).w(p.w).h(p.h); };
     if (recent(s.essai?.t, RESULT)) return [at(s.essai.ok ? "abattu" : "pret")];
     const per = 900 + (hash(u.a.address) % 300);
     return [at("pret").loop("opacity", { from: 7, to: -6, period: per, easing: "linear" }), at("touche").loop("opacity", { from: -6, to: 7, period: 900 + (hash(u.a.address) % 300), easing: "linear" })];
@@ -276,7 +276,7 @@ export class Activites {
     const addr = u.a.address;
     const h = this.hits.get(addr) ?? { coups: s.coups ?? 0, at: 0, felled: [] };
     const B = blowsFor(s);
-    const sp = boss(s) ? "troll" : species(addr, s.tache ?? 0, Math.floor((s.coups ?? 0) / B), homeOf(u.a));
+    const sp = boss(s) ? "amiral" : species(addr, s.tache ?? 0, Math.floor((s.coups ?? 0) / B), homeOf(u.a));
     const D = CREATURES[sp];
     if (!D) return [];
     const g = side > 0 ? "" : "-g";

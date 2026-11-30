@@ -31,7 +31,7 @@ const PANEL = 262; // command panel width (lines up with the quest board)
 const RANK = { blocked: 0, done: 1, working: 2, idle: 3, garde: 4 };
 const LOG_KEY = "sunny.chronicle";
 const TICK = 100; // ms: the shared frame timer (10 fps)
-const SHIP_LIFE = false; // gulls, fish and the night watch: off until ambiance.js is rewritten for the ship
+const SHIP_LIFE = true; // life at sea (ambiance.js)
 const ONLY_SELECTED = false; // if CPU is too high: frame-animate only the selected unit
 
 const RECRUIT = {

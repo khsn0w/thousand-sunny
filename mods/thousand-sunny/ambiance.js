@@ -1,16 +1,11 @@
-// Village life (Lot 3), independent of the agents, drawn only while the « Animations » toggle is on:
-//   walkers on the road (peasant woman and farmer by day, a merchant when 2+ heroes work, a guard with a
-//   lantern at night), pausing between stops; hens pecking by the barn (asleep at night), a cat at the
-//   tavern door, a stag at the forest edge at dawn and dusk, sparrows circling over the fields, fish
-//   leaping in the river; the treasury in front of the town hall (coins = account A's weekly quota left)
-//   and fair pennants over the square the day before the weekly reset.
+// Life at sea, independent of the agents, drawn only while the « Animations » toggle is on: a merchant ship
+// sailing the lane by day and a Marine patrol with a lantern at night, pausing between stops; gulls circling
+// over Sabaody and Ohara; fish leaping; a whale surfacing (and spouting) at dawn and dusk.
 // Walks are native linear `left`/`top` transitions, one leg at a time: a 1 s data timer only starts the
 // next leg (and flips the sprite) when one ends, so the cost is one redraw every few seconds.
-// Frame swaps (stand/step, peck, wings) use an opacity loop pushed far outside 0..1 so it clamps to an
-// almost instant switch instead of a slow crossfade.
+// Frame swaps use an opacity loop pushed far outside 0..1 so it clamps to an almost instant switch.
 
 import { div, image, svg } from "gpui-kit";
-import { readQuotas, left as timeLeft } from "./kit.js";
 import { CREATURES } from "./creatures-data.js";
 import { FRONTS } from "./monde-data.js";
 import { t as tr } from "./i18n.js";
@@ -21,17 +16,12 @@ const TICK = 1000;
 
 const day = (ph) => ph === "jour" || ph === "aube" || ph === "crepuscule";
 const WALKERS = [
-  { id: "paysanne", when: (ph) => day(ph), speed: 20, route: [[1010, 368], [1215, 340], [1360, 382], [1500, 374], [1735, 366]] },
-  { id: "fermier", when: (ph) => day(ph), speed: 16, route: [[80, 332], [210, 322], [330, 348], [430, 374], [560, 356]] },
-  { id: "marchand", when: (ph, working) => day(ph) && working >= 2, speed: 14, route: [[1760, 360], [1900, 352], [2040, 372], [2160, 374]] },
-  { id: "garde", when: (ph) => !day(ph) || ph === "crepuscule", speed: 15, lantern: true, route: [[1215, 340], [1400, 384], [1610, 394], [1735, 366]] },
+  { id: "marchand", when: (ph) => day(ph), speed: 14, route: [[1250, 330], [1500, 325], [1800, 330], [2100, 325], [2450, 335]] },
+  { id: "garde", when: (ph) => !day(ph) || ph === "crepuscule", speed: 12, lantern: true, route: [[980, 300], [1250, 325], [1600, 320], [2000, 330]] },
 ];
-const HENS = [[195, 270, 2600], [229, 278, 3100], [166, 282, 3700]];
-const CAT = [1626, 290];
-const STAG = [2790, 252];
-const FISH = [[2858, 372, 4200], [2912, 350, 5300]];
-const TREASURY = [1262, 352];
-const FAIR = [[1508, 300], [1700, 300]];
+const GULLS = [[300, 90], [1420, 60], [2250, 70]];
+const WHALE = [2050, 385];
+const FISH = [[1620, 380, 4200], [2520, 300, 5300], [140, 380, 4700]];
 
 /** A near-instant swap between two frames: `b` shows half the period. */
 /** Where a walker really is now (its element glides natively towards the leg's end). */
@@ -53,8 +43,6 @@ export class Ambiance {
   constructor() {
     this.walk = new Map(); // id -> { i, dir, leg: { a, b, t0, t1 }, face }
     this.timer = null;
-    this.quota = null; // { left (0..100), resets (ms) }
-    this.qAt = 0;
   }
 
   /** Runs the 1 s timer while the village is animated and shown. */
@@ -62,18 +50,6 @@ export class Ambiance {
     this.ctx = ctx;
     if (on && !this.timer) this.timer = cx.timer.every(TICK, (cx) => this.tick(cx));
     else if (!on && this.timer) { this.timer.cancel(); this.timer = null; }
-    if (on && Date.now() - this.qAt > 60_000) this.loadQuota(cx);
-  }
-
-  loadQuota(cx) {
-    this.qAt = Date.now();
-    cx.spawn(async (cx) => {
-      try {
-        const [a] = await readQuotas();
-        const q = a?.week && !a.missing ? { left: 100 - a.week.used, resets: a.week.resets } : null;
-        if (JSON.stringify(q) !== JSON.stringify(this.quota)) { this.quota = q; cx.notify(); }
-      } catch {}
-    });
   }
 
   tick(cx) {
@@ -88,7 +64,6 @@ export class Ambiance {
         if (key !== m.depth) { m.depth = key; changed = true; }
       }
     }
-    if (now - this.qAt > 60_000) this.loadQuota(cx);
     if (changed) cx.notify();
   }
 
@@ -159,27 +134,20 @@ export class Ambiance {
       out.push({ z: box.fy + 3, el, box });
     }
 
-    // hens by the barn (day only), pecking at their own pace
+    // gulls circling over the islands (day)
     if (day(phase)) {
-      for (const [hx, hy, per] of HENS) {
-        out.push({ z: hy + 3, el: div().absolute().left(hx).top(hy).w(0).h(0)
-          .child(unswap(img("poule", "debout", hx % 2 ? "-g" : ""), per)).child(swap(img("poule", "picore", hx % 2 ? "-g" : ""), per)) });
-      }
-      // sparrows circling over the fields
-      for (let k = 0; k < 3; k++) {
-        const per = 6000 + k * 1300, cx0 = 180 + k * 40, cy0 = 150 + k * 18;
+      GULLS.forEach(([cx0, cy0], k) => {
+        const per = 6000 + k * 1300;
         out.push({ z: 0, el: div().absolute().left(cx0).top(cy0).w(0).h(0)
           .loop("left", { from: cx0 - 70, to: cx0 + 90, period: per })
           .loop("top", { from: cy0 - 16, to: cy0 + 14, period: per / 2.2 })
           .child(unswap(img("moineau", "vol1", k % 2 ? "-g" : ""), 300 + k * 30)).child(swap(img("moineau", "vol0", k % 2 ? "-g" : ""), 300 + k * 30)) });
-      }
+      });
     }
-    // the tavern cat
-    out.push({ z: CAT[1] + 3, el: div().absolute().left(CAT[0]).top(CAT[1]).w(0).h(0).child(img("chat", "assis")) });
-    // the stag at dawn and dusk
+    // a whale at dawn and dusk, spouting now and then
     if (phase === "aube" || phase === "crepuscule") {
-      out.push({ z: STAG[1] + 3, el: div().absolute().left(STAG[0]).top(STAG[1]).w(0).h(0)
-        .child(unswap(img("cerf", "broute"), 9000)).child(swap(img("cerf", "alerte"), 9000)) });
+      out.push({ z: WHALE[1] + 3, el: div().absolute().left(WHALE[0]).top(WHALE[1]).w(0).h(0)
+        .child(unswap(img("baleine", "broute"), 9000)).child(swap(img("baleine", "alerte"), 9000)) });
     }
     // fish leaping: shown only near the top of the arc; a ring where it left the water
     for (const [fx, fy, per] of FISH) {
@@ -189,28 +157,6 @@ export class Ambiance {
         .child(div().absolute().left(0).top(0).w(0).h(0).loop("top", { from: 6, to: -16, period: per, easing: "ease-out" })
           .loop("opacity", { from: -5, to: 1.4, period: per, easing: "linear" })
           .child(img("poisson", "saut"))) });
-    }
-    // the treasury: up to five coins, one per 20 % of account A's week left
-    if (this.quota) {
-      const coins = Math.max(0, Math.min(5, Math.ceil(this.quota.left / 20)));
-      const [tx, ty] = TREASURY;
-      out.push({ z: ty + 3, el: div().id("tresor").absolute().left(tx - 14).top(ty - 12 - coins * 3).w(28).h(14 + coins * 3)
-        .tooltip(tr("treasury", this.quota.left))
-        .children(Array.from({ length: coins }, (_, i) => image(`${ART}/res-or.svg`).absolute().left(i % 2 ? 9 : 5).top(coins * 3 - i * 3).w(14).h(12))) });
-      // fair pennants over the square on the last day before the weekly reset
-      const left = this.quota.resets - now;
-      if (left > 0 && left < 24 * 3600e3) {
-        const [[ax, ay], [bx, by]] = FAIR;
-        const cols = ["#c8323a", "#e8c35a", "#3a6fc8", "#5aa04a"];
-        const flags = Array.from({ length: 9 }, (_, i) => {
-          const k = i / 8, x = ax + (bx - ax) * k, sag = Math.sin(Math.PI * k) * 14, y = ay + (by - ay) * k + sag;
-          return svg(`${ART}/fanion.svg`).absolute().left(x - 5).top(y).w(10).h(14).text_color(cols[i % 4])
-            .loop("top", { from: y, to: y + 2, period: 1600 + i * 90 });
-        });
-        out.push({ z: 0, el: div().id("foire").absolute().left(0).top(0).w(0).h(0)
-          .child(div().absolute().left(ax).top(ay).w(bx - ax).h(1).bg("#3a2a1a").tooltip(tr("fair", timeLeft(this.quota.resets))))
-          .children(flags) });
-      }
     }
     return out;
   }

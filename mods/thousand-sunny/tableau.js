@@ -29,7 +29,7 @@ export default class Tableau {
   }
 
   poster(a, focused) {
-    const h = heroOf(a.address, a.program);
+    const h = heroOf(a.address, a.program, a.demoHero);
     const st = a.status;
     const rib = RIBBON[st];
     let el = div().id(`affiche-${a.address}`).relative().flex_none().w(PW).h(PH).cursor_pointer()

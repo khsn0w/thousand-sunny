@@ -96,7 +96,7 @@ export class Commande {
 
   /** The selected unit, as place.js picks it: the focused agent, else the focused shell. */
   selected() {
-    if (props()?.demo) return { a: DEMO_SELECTED, h: heroOf(DEMO_SELECTED.address, DEMO_SELECTED.program) };
+    if (props()?.demo) return { a: DEMO_SELECTED, h: heroOf(DEMO_SELECTED.address, DEMO_SELECTED.program, DEMO_SELECTED.demoHero) };
     const f = focused();
     const want = f?.agent ?? f?.terminal;
     const a = agents().find((x) => x.address === want)
