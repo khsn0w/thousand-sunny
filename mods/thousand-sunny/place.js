@@ -17,7 +17,7 @@ import { agents, spaces, run, setAgentOrder, props, focused, layout, shared, set
 import { UI, C, hash, clip, heroOf, heroTitle, guards, QUEST, sky, stop } from "./kit.js";
 import { WORLD, TILES, FRONTS } from "./monde-data.js";
 import { HEROES } from "./heros-data.js";
-import { SPOTS, FIRE, REST, ROAD, BUILDINGS, market, SMOKE, GLOWS, LISIERE } from "./lieux.js";
+import { SPOTS, REST, PATHS, BUILDINGS, market, SMOKE, GLOWS, LISIERE } from "./lieux.js";
 import { t as tr, detectLang } from "./i18n.js";
 import { Activites } from "./activite.js";
 import { Ambiance, behind } from "./ambiance.js";
@@ -31,14 +31,14 @@ const PANEL = 262; // command panel width (lines up with the quest board)
 const RANK = { blocked: 0, done: 1, working: 2, idle: 3, garde: 4 };
 const LOG_KEY = "sunny.chronicle";
 const TICK = 100; // ms: the shared frame timer (10 fps)
+const SHIP_LIFE = false; // gulls, fish and the night watch: off until ambiance.js is rewritten for the ship
 const ONLY_SELECTED = false; // if CPU is too high: frame-animate only the selected unit
 
 // Where each class works.
-const WORK = { mage: "tour", artificier: "atelier", guerrier: "caserne", pretre: "temple", rodeur: "grange", voleur: "etal1" };
+const WORK = { mage: "barre", artificier: "atelier", guerrier: "proue", pretre: "aquarium", rodeur: "cuisine", voleur: "bibliotheque" };
 const RECRUIT = {
-  tour: { argv: ["claude"], get what() { return tr("recruit").tour; } },
-  atelier: { argv: ["codex"], get what() { return tr("recruit").atelier; } },
-  caserne: { argv: null, get what() { return tr("recruit").caserne; } },
+  atelier: { argv: ["claude"], get what() { return tr("recruit").atelier; } },
+  barre: { argv: null, get what() { return tr("recruit").barre; } },
 };
 const RACE_EN = { elfe: "elf", orque: "orc", humain: "human", "mort-vivant": "undead", nain: "dwarf" };
 const CLS_EN = { mage: "mage", artificier: "artificer", guerrier: "warrior", pretre: "priest", rodeur: "ranger", voleur: "rogue" };
@@ -46,33 +46,57 @@ const RACE_FR = Object.fromEntries(Object.entries(RACE_EN).map(([f, e]) => [e, f
 const CLS_FR = Object.fromEntries(Object.entries(CLS_EN).map(([f, e]) => [e, f]));
 const placeName = (cls) => BUILDINGS[WORK[cls]]?.nom ?? market();
 
-// ------------------------------------------------------------------ the road
+// ------------------------------------------------------------------ the walk graph
 
 const dist = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
-const ROAD_S = ROAD.reduce((acc, p, i) => (acc.push(i ? acc[i - 1] + dist(ROAD[i - 1], p) : 0), acc), []);
+const key = (p) => `${p[0]},${p[1]}`;
+const SEGS = PATHS.flatMap((pl) => pl.slice(1).map((b, i) => [pl[i], b]));
+const NODES = new Map(PATHS.flat().map((p) => [key(p), p]));
+const EDGES = new Map([...NODES.keys()].map((k) => [k, []]));
+for (const [a, b] of SEGS) { EDGES.get(key(a)).push(b); EDGES.get(key(b)).push(a); }
 
-/** The closest point of the road to p: { p, s (arc length), i (segment) }. */
-function onRoad(p) {
+/** The closest point of the graph to p, floors weighted so a deck point never snaps to another floor. */
+function onGraph(p) {
   let best = null;
-  for (let i = 0; i < ROAD.length - 1; i++) {
-    const a = ROAD[i], b = ROAD[i + 1];
+  for (const [a, b] of SEGS) {
     const dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy;
     const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L2));
     const q = [a[0] + t * dx, a[1] + t * dy];
-    const d = dist(p, q);
-    if (!best || d < best.d) best = { d, p: q, s: ROAD_S[i] + t * Math.sqrt(L2), i };
+    const d = Math.hypot(p[0] - q[0], (p[1] - q[1]) * 4);
+    if (!best || d < best.d) best = { d, p: q, a, b };
   }
   return best;
 }
 
-/** Points from a to b: straight when close, else onto the road, along it, and off it. */
+/** Shortest node path from the entry segment of `from` to the exit segment of `to` (Dijkstra). */
+function shortest(from, to) {
+  const d = new Map([[key(from.a), dist(from.p, from.a)], [key(from.b), dist(from.p, from.b)]]);
+  const prev = new Map();
+  const done = new Set();
+  const goal = new Map([[key(to.a), dist(to.a, to.p)], [key(to.b), dist(to.b, to.p)]]);
+  let end = null, endCost = Infinity;
+  for (;;) {
+    let k = null;
+    for (const [n, c] of d) if (!done.has(n) && (k === null || c < d.get(k))) k = n;
+    if (k === null) break;
+    done.add(k);
+    if (goal.has(k) && d.get(k) + goal.get(k) < endCost) { end = k; endCost = d.get(k) + goal.get(k); }
+    for (const nb of EDGES.get(k)) {
+      const c = d.get(k) + dist(NODES.get(k), nb);
+      if (!d.has(key(nb)) || c < d.get(key(nb))) { d.set(key(nb), c); prev.set(key(nb), k); }
+    }
+  }
+  const pts = [];
+  for (let k = end; k; k = prev.get(k)) pts.unshift(NODES.get(k));
+  return pts;
+}
+
+/** Points from a to b: straight on the same floor when close, else along decks, stairs and ladders. */
 function route(a, b) {
-  if (dist(a, b) < 170) return [a, b];
-  const ra = onRoad(a), rb = onRoad(b);
-  const pts = [a, ra.p];
-  if (ra.s < rb.s) for (let i = ra.i + 1; i <= rb.i; i++) pts.push(ROAD[i]);
-  else for (let i = ra.i; i > rb.i; i--) pts.push(ROAD[i]);
-  pts.push(rb.p, b);
+  if (dist(a, b) < 170 && Math.abs(a[1] - b[1]) < 12) return [a, b];
+  const ra = onGraph(a), rb = onGraph(b);
+  const sameSeg = ra.a === rb.a && ra.b === rb.b;
+  const pts = sameSeg ? [a, ra.p, rb.p, b] : [a, ra.p, ...shortest(ra, rb), rb.p, b];
   return pts.filter((p, i) => i === 0 || dist(p, pts[i - 1]) > 2);
 }
 
@@ -496,8 +520,8 @@ export default class Place {
     const things = units.map((u) => ({ z: u.y + 3, el: this.unit(u, u === sel, nightHeroes, t, u.animate) }));
     for (const u of units) { const c = this.act.creature(u, nightHeroes); if (c) things.push(c); }
     const working = list.filter((a) => a.status === "working").length;
-    this.amb.watch(cx, this.live && !hidden, { phase: sk.phase });
-    const life = this.live ? this.amb.things(nightHeroes, sk.phase, working) : [];
+    this.amb.watch(cx, SHIP_LIFE && this.live && !hidden, { phase: sk.phase });
+    const life = SHIP_LIFE && this.live ? this.amb.things(nightHeroes, sk.phase, working) : [];
     things.push(...life);
     for (const fr of FRONTS) {
       const over = units.some((u) => {
