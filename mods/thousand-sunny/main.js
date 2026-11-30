@@ -1,10 +1,10 @@
-// World of Codecraft (village of Valbrume): a pixel-art fantasy village square for Herdr. One mod, several roles (props.role):
-//   fronton  the top beam: crest, district and quest, alerts, canonical hour, clock
-//   tableau  the left column: districts (spaces) as pennants, the quest board (tabs)
-//   place    the bottom strip: the village square, heroes, fountains, chronicle
-//   pane     a pane's header: a stitched leather band with the hero working in it
-//   commande the command panel as its own block (immersive layout: under the board, beside the terminal)
-//   rail     one side of the carved frame around the terminals (props.side: top, bottom, left, right)
+// Thousand Sunny: a One Piece sea for Herdr (forked from World of Codecraft). One mod, several roles (props.role):
+//   fronton  the header: Jolly Roger, ONE PIECE, the crews, island and voyage, alerts, immersive switch
+//   tableau  the left column: the bounty board (a wanted poster per agent, by island)
+//   place    the sea: islands, ships, scenes, the log
+//   pane     a pane's header: the captain working in it and the pane buttons
+//   commande the sea chart (minimap) and the Animations toggle as their own block (immersive mode)
+//   rail     one side of the frame around the terminals (props.side: top, bottom, left, right)
 
 import { View, div } from "gpui-kit";
 import { props } from "herdr";

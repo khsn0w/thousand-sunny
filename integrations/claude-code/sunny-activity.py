@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""World of Codecraft (Herdr layout): what each Claude Code agent is doing, for the village.
+"""Thousand Sunny (Herdr layout): what each Claude Code agent is doing, for the sea map.
 
 Claude Code hook (async, never blocks). Writes ~/.local/state/thousand-sunny/<HC_TERMINAL_ID>.json, read by
 ~/.config/herdr-app/mods/thousand-sunny/activite.js to pick the hero's scene while Herdr says "working".

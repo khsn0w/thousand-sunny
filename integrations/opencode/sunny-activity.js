@@ -1,4 +1,4 @@
-// World of Codecraft (Herdr layout): what this OpenCode agent is doing, for the village.
+// Thousand Sunny (Herdr layout): what this OpenCode agent is doing, for the sea map.
 // Same file and fields as the Claude Code hook integrations/claude-code/sunny-activity.py:
 // ~/.local/state/thousand-sunny/<HC_TERMINAL_ID>.json, read by ~/.config/herdr-app/mods/thousand-sunny/activite.js.
 // OpenCode is a ranger (barn and fields): its creatures come from that district (wolf, boar).

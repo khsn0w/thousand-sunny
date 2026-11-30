@@ -1,10 +1,10 @@
 // Thousand Sunny: shared bits of the mod. Palette, fonts, the hero
 // every agent becomes (race from its address, class from its program), the
-// hour of the day, the Claude quota fountains, and small wood/iron/parchment parts.
+// hour of the day, and small wood/iron/parchment parts.
 
 import { div, image, svg, PathBuilder, Background } from "gpui-kit";
 import { h_flex } from "gpui-base";
-import { home, readTextFile, panes, shared, setShared, layout } from "herdr";
+import { home, panes, shared, setShared, layout } from "herdr";
 import { CREW } from "./heros-data.js";
 import { t, tbl } from "./i18n.js";
 
@@ -140,25 +140,6 @@ export function sky(d) {
 export const isNight = (d) => sky(d).phase !== "jour";
 
 export const hhmm = (d) => `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
-
-// ------------------------------------------------------------------ quotas
-// Claude accounts A and B, read only from the files the local poller writes.
-
-const STALE = 30 * 60e3;
-async function readQuota(acc) {
-  try {
-    const q = JSON.parse((await readTextFile(`${home()}/.local/state/claude-duo/quota-${acc}.json`)) ?? "null");
-    if (!q?.rate_limits) return { acc, missing: true };
-    const pick = (k) => {
-      const w = q.rate_limits[k];
-      return typeof w?.used_percentage === "number" ? { used: Math.round(w.used_percentage), resets: (w.resets_at ?? 0) * 1e3 } : null;
-    };
-    return { acc, at: q.at * 1e3, stale: Date.now() - q.at * 1e3 > STALE, week: pick("seven_day"), five: pick("five_hour") };
-  } catch {
-    return { acc, missing: true };
-  }
-}
-export const readQuotas = () => Promise.all([readQuota("A"), readQuota("B")]);
 
 /** "4d 12h" (FR "4j 12h"), "3h 05", "12 min". */
 export function left(ms) {
