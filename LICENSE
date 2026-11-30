@@ -1,6 +1,7 @@
 MIT License
 
 Copyright (c) 2026 Kevin Pardo
+Copyright (c) 2026 khsn0w (Thousand Sunny fork)
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -28,3 +29,7 @@ themes/, mods/thousand-sunny/ including art/).
 The fonts in mods/thousand-sunny/fonts/ are not covered by this license.
 They are distributed under the SIL Open Font License 1.1; see the OFL-*.txt
 files next to them.
+
+Thousand Sunny is an unofficial, non-commercial fan project. One Piece, its characters and
+the Thousand Sunny belong to Eiichiro Oda, Shueisha and Toei Animation. This project is not
+affiliated with or endorsed by them. All art in this repository is drawn by its own scripts.
