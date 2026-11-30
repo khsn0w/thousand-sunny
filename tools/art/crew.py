@@ -365,6 +365,15 @@ def portraits(key, stand):
         d = ImageDraw.Draw(tile)
         d.rectangle([0, 0, size - 1, size - 1], outline=rim); d.line([(1, size - 2), (size - 2, size - 2)], fill=rimDk)
         up(tile, 2).save(os.path.join(UI, f'{key}-p{size}.png'), optimize=True)
+    # wanted-poster photo, 92 x 62 logical: the bust at 3 logical px per art px on a warm wash
+    photo = Image.new('RGBA', (92, 62), (214, 190, 140, 255))
+    pd = ImageDraw.Draw(photo)
+    for y in range(62):
+        pd.line([(0, y), (91, y)], fill=(214 - y // 3, 190 - y // 3, 140 - y // 4, 255))
+    top = 12 if CREW[key].get('small') else 0
+    bust = stand.crop((1, top, 29, top + 31))
+    photo.alpha_composite(bust.resize((56, 62), Image.NEAREST), (18, 0))
+    up(photo, 2).save(os.path.join(UI, f'{key}-affiche.png'), optimize=True)
     card = Image.new('RGBA', (66, 98), bg)
     card.alpha_composite(up(stand, 2), (3, 1))
     d = ImageDraw.Draw(card)

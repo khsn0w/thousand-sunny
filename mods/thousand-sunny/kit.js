@@ -82,6 +82,25 @@ export function heroOf(address, program, demoKey) {
   return { key, name: c.name, role: tbl("role")[key] ?? c.role, home: c.home, prog: program?.name ?? "agent" };
 }
 
+// ------------------------------------------------------------------ bounties
+
+const BOUNTY_KEY = "sunny.bounty";
+/** Each crew's starting bounty, in berries. */
+const BASE = {
+  luffy: 3_000_000_000, zoro: 1_111_000_000, nami: 366_000_000, usopp: 500_000_000, sanji: 1_032_000_000, chopper: 1_000,
+  robin: 930_000_000, franky: 394_000_000, brook: 383_000_000, jinbe: 1_100_000_000, deckhand: 0,
+};
+/** Adds `n` successful edits to an agent's bounty (1,000,000 berries each). */
+export function addBounty(address, n) {
+  const map = { ...(shared(BOUNTY_KEY) ?? {}) };
+  map[address] = (map[address] ?? 0) + n;
+  setShared(BOUNTY_KEY, map);
+}
+/** An agent's bounty in berries. */
+export const bountyOf = (address, key) => (BASE[key] ?? 0) + ((shared(BOUNTY_KEY) ?? {})[address] ?? 0) * 1_000_000;
+/** "3,000,000,000". */
+export const berries = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+
 /** "Captain" / "Capitaine". */
 export const heroDesc = (h) => h.role;
 export const heroTitle = (h) => `${h.name}, ${h.role}`;

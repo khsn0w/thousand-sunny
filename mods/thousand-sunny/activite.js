@@ -20,7 +20,7 @@
 
 import { div, image } from "gpui-kit";
 import { home, readTextFile } from "herdr";
-import { hash, UI, C, heroOf } from "./kit.js";
+import { hash, UI, C, heroOf, addBounty } from "./kit.js";
 import { CREATURES } from "./creatures-data.js";
 import { t as tr } from "./i18n.js";
 
@@ -145,6 +145,7 @@ export class Activites {
       const B = blowsFor(s);
       const before = Math.floor(h.coups / B), after = Math.floor(coups / B);
       if (after > before) h.felled.push({ species: boss(s) ? "troll" : species(addr, s.tache, before, cls), at: now });
+      if (!addr.startsWith("demo-")) addBounty(addr, coups - h.coups);
       h.coups = coups;
       h.at = now;
     }

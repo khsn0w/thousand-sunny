@@ -86,6 +86,9 @@ mat('leather', '#4a3222', tex='leather', hs=20, bias=-0.2, amp=0.25)
 mat('straw', '#f0c64a', tex='cloth', hs=24, light=1.3)
 mat('ribbon', '#c8262e', tex='cloth', hs=20)
 mat('parch', '#e8d6b0', tex='parch', hs=16)
+mat('rope', '#c9a066', tex='cloth', hs=20, light=1.25)
+mat('paper', '#e6cf98', tex='parch', hs=18)
+mat('cork', '#a8743e', tex='parch', hs=20, bias=-0.2)
 mat('lacquer', '#8e2a2a', tex='iron', spec=1.4, hs=26)
 mat('steel', '#4c4a62', tex='iron', spec=2.0, hs=16)
 mat('enamel', '#1c2a3e', flat=True)
@@ -239,21 +242,19 @@ META = {}
 
 # ------------------------------------------------------------------ frame profiles
 def profile_cadre(d, al=None):
-    """Panel frame, 14 px: riveted iron rim, carved oak moulding with a twisted rope, gold bead, shadowed lip."""
+    """Panel frame, 14 px: a dark plank rim with iron nails, a thick twisted rope, a plank lip."""
     al = np.zeros_like(d) if al is None else al
     hh = np.zeros_like(d); mm = np.full(d.shape, '', object)
-    a = d < 3; hh[a] = 3.0 + np.sin(np.pi * np.clip(d[a] / 3, 0, 1)) * 1.6; mm[a] = 'iron'
-    riv = a & (((al + 0.5) % 24 - 12) ** 2 + (d - 1.0) ** 2 < 2.6)
-    hh[riv] += 1.4; mm[riv] = 'gold'
-    b = (d >= 3) & (d < 10)
-    t = (d - 3) / 7.0
-    rope = (np.abs(t - 0.5) < 0.3) & b
-    tw = ((al + d * 1.0) % 5) / 5.0
-    hh[b] = (2.0 + np.sin(np.pi * t) * 2.2)[b]
-    hh[rope] = (3.4 + np.sin(np.pi * tw) * 1.6)[rope]
-    mm[b] = 'wood'
-    c = (d >= 10) & (d < 12); hh[c] = 3.4 + np.sin(np.pi * (d[c] - 10) / 2) * 0.9; mm[c] = 'gold'
-    e = (d >= 12) & (d < 14); hh[e] = 1.4 - (d[e] - 12) * 0.5; mm[e] = 'wooddk'
+    a = d < 3; hh[a] = 2.6 + np.sin(np.pi * np.clip(d[a] / 3, 0, 1)) * 0.8; mm[a] = 'wooddk'
+    nail = a & (((al + 0.5) % 28 - 14) ** 2 + (d - 1.2) ** 2 < 1.6)
+    hh[nail] += 1.2; mm[nail] = 'iron'
+    b = (d >= 3) & (d < 11)
+    t = (d - 3) / 8.0
+    tw = ((al * 0.9 + d * 1.3) % 6) / 6.0
+    hh[b] = (3.2 + np.sin(np.pi * t) * 1.8 + np.sin(np.pi * tw) * 1.2)[b]
+    mm[b] = 'rope'
+    seam = b & (np.abs(tw - 0.02) < 0.1); hh[seam] -= 1.2
+    e = (d >= 11) & (d < 14); hh[e] = 1.6 - (d[e] - 11) * 0.4; mm[e] = 'wood'
     return hh, mm
 
 
@@ -269,30 +270,16 @@ def profile_fin(rimmat, beadmat='gold'):
 
 # ------------------------------------------------------------------ ornaments
 def corner_ornament(C, gem='sapphire', big=True):
-    """Gold filigree corner cap for the top-left corner (flipped for the others, then lit)."""
+    """An iron corner bracket with nails and a knotted rope boss."""
     cv = Cv(C, C)
     s = C / 34.0
-    K = lambda *v: [c * s for c in v]
-    plate = sup(lambda d, k: d.polygon([(0, 0), (22 * s * k, 0), (22 * s * k, 5 * s * k), (5 * s * k, 22 * s * k), (0, 22 * s * k)], fill=255), C, C)
-    leaves = sup(lambda d, k: (
-        d.arc([20 * s * k, 0 * s * k, 33 * s * k, 11 * s * k], 140, 360, fill=255, width=int(2.4 * s * k)),
-        d.arc([0 * s * k, 20 * s * k, 11 * s * k, 33 * s * k], 90, 310, fill=255, width=int(2.4 * s * k)),
-        d.ellipse([28 * s * k, 4 * s * k, 33 * s * k, 9 * s * k], fill=255),
-        d.ellipse([4 * s * k, 28 * s * k, 9 * s * k, 33 * s * k], fill=255),
-        d.polygon([(14 * s * k, 14 * s * k), (24 * s * k, 17 * s * k), (17 * s * k, 24 * s * k)], fill=255)), C, C)
-    dist = ndimage.distance_transform_edt(plate)
-    cv.put(plate, 4.0 + np.clip(dist, 0, 3) * 0.55, 'gold')
-    lv = leaves & ~plate
-    cv.put(lv, 4.2 + np.clip(ndimage.distance_transform_edt(lv), 0, 1.5) * 1.4, 'gold')
-    # engraved line following the plate edge
-    eng = plate & (np.abs(dist - 3.6) < 0.55)
-    cv.H[eng] -= 1.6
-    ring = disc(cv, 9 * s, 9 * s, 7.0 * s)
-    cv.put(ring, 6.2 + np.sin(np.clip((np.sqrt((cv.xx + .5 - 9 * s) ** 2 + (cv.yy + .5 - 9 * s) ** 2) - 4.6 * s) / (2.4 * s), 0, 1) * np.pi) * 1.4, 'gold')
-    g = disc(cv, 9 * s, 9 * s, 4.8 * s)
-    cv.put(g, 7.0 + dome(cv, 9 * s, 9 * s, 4.8 * s, 1.1), 'gem-' + gem)
-    for (rx, ry) in ((19 * s, 2.6 * s), (2.6 * s, 19 * s)):
-        r = disc(cv, rx, ry, 1.9 * s); cv.put(r, 5.6 + dome(cv, rx, ry, 1.9 * s, 1.2), 'iron')
+    plate = sup(lambda d, k: d.polygon([(0, 0), (20 * s * k, 0), (20 * s * k, 7 * s * k), (7 * s * k, 7 * s * k), (7 * s * k, 20 * s * k), (0, 20 * s * k)], fill=255), C, C)
+    cv.put(plate, 3.4 + np.clip(ndimage.distance_transform_edt(plate), 0, 2) * 0.4, 'iron')
+    for (x, y) in ((3.5 * s, 3.5 * s), (16 * s, 3.5 * s), (3.5 * s, 16 * s)):
+        r = disc(cv, x, y, 1.6 * s); cv.put(r, 4.8 + dome(cv, x, y, 1.6 * s, 1.2), 'irondk')
+    knot = disc(cv, 11 * s, 11 * s, 6.5 * s)
+    tw = ((cv.xx + cv.yy) % 4) / 4.0
+    cv.put(knot, 5.0 + dome(cv, 11 * s, 11 * s, 6.5 * s, 0.9) + np.sin(np.pi * tw) * 0.8, 'rope')
     return cv
 
 
@@ -360,9 +347,9 @@ def pieces():
         cv = Cv(C, C)
         sq = (cv.xx < C - 1) & (cv.yy < C - 1)
         dd = np.minimum(np.minimum(cv.xx, cv.yy), np.minimum(C - 2 - cv.xx, C - 2 - cv.yy)).astype(np.float32)
-        cv.put(sq, 3.6 + np.clip(dd, 0, 2) * 0.7, 'gold')
+        cv.put(sq, 3.6 + np.clip(dd, 0, 2) * 0.7, 'iron')
         c = (C - 1) / 2
-        g = disc(cv, c, c, 3.6); cv.put(g, 6.4 + dome(cv, c, c, 3.6), 'gem-sapphire')
+        g = disc(cv, c, c, 2.4); cv.put(g, 5.4 + dome(cv, c, c, 2.4), 'irondk')
         return cv
     frame9('baguette', profile_cadre, 14, 14, orn=boss)
 
@@ -383,28 +370,26 @@ def pieces():
     def beam(cv):
         y = cv.yy; x = cv.xx; w = cv.w
         hh = np.zeros((cv.h, w), np.float32); mm = np.full((cv.h, w), '', object)
-        a = y < 3; hh[a] = 4.2; mm[a] = 'iron'
-        b = (y >= 3) & (y < 37); t = (y - 3) / 34.0
-        hh[b] = (3.4 + np.sin(np.pi * t) * 1.0)[b]; mm[b] = 'wood'
-        P = 192; px = x % P
-        strap = b & (px < 14)
-        panel = b & (px >= 20) & (px < P - 6) & (y >= 9) & (y < 31)
-        hh[panel] -= 1.8
-        q = (px - 20) % 28 - 14
-        dd = np.abs(q) + np.abs(y - 19.5) * 1.25
-        loz = panel & (dd < 9.5) & (px >= 26) & (px < P - 12)
-        hh[loz] = (hh + 1.0 + np.clip(9.5 - dd, 0, 3) * 0.45)[loz]
-        inner = loz & (np.abs(dd - 4.5) < 0.6); hh[inner] -= 1.2
-        hh[strap] = 4.8; mm[strap] = 'iron'
-        c = (y >= 37) & (y < 40); hh[c] = 3.8 + np.sin(np.pi * (y[c] - 37) / 3) * 0.9; mm[c] = 'gold'
-        e = (y >= 40) & (y < 45); hh[e] = 3.0; mm[e] = 'irondk'
-        f = y >= 45; hh[f] = 1.0 - (y[f] - 45) * 0.3; mm[f] = 'wooddk'
+        rows = [(0, 15), (15, 30), (30, 42)]
+        for i, (a, b) in enumerate(rows):
+            m = (y >= a) & (y < b)
+            t = (y - a) / (b - a)
+            off = (i * 97) % 211
+            joint = (((x + off) % 211) < 1)
+            hh[m] = (2.8 + np.sin(np.pi * t) * 0.9 - (np.abs(((x + off) % 211) - 105) / 105.0) * 0.3)[m]
+            hh[m & joint] = 1.0
+            hh[m & ((y == a))] = 1.2
+            mm[m] = 'wood' if i != 1 else 'wooddk'
+        band = (y >= 42) & (y < 46); hh[band] = 3.0; mm[band] = 'irondk'
+        f = y >= 46; hh[f] = 1.0 - (y[f] - 46) * 0.4; mm[f] = 'wooddk'
         cv.H[:] = hh; cv.M[:] = mm; cv.A[:] = True; cv.G[:] = 0
-        cv.T[f] = -(y[f] - 44) * 0.7
-        for x0 in range(0, w, P):
-            for yy0 in (8.5, 31.5): stud(cv, x0 + 7, yy0, 2.0, 'gold', 4.8)
-        for x0 in range(36, w, 48):
-            stud(cv, x0 + 0.5, 42.5, 1.6, 'iron', 3.0)
+        for i, (a, b) in enumerate(rows):
+            off = (i * 97) % 211
+            for x0 in range(-off % 211, w, 211):
+                for xx in (x0 - 5, x0 + 5):
+                    stud(cv, xx + 0.5, (a + b) / 2, 1.3, 'iron', 3.4)
+        for x0 in range(30, w, 60):
+            stud(cv, x0 + 0.5, 44, 1.2, 'iron', 3.2)
     bar3('poutre', 48, 24, beam, L=3600)
 
     # pane header, 30 px: calm and focused
@@ -412,11 +397,11 @@ def pieces():
         def body(cv):
             y = cv.yy; x = cv.xx
             cv.A[:] = True; cv.G[:] = 0
-            cv.H[:] = 2.0; cv.M[:] = 'leather'
-            top = y < 2; cv.H[top] = 3.2; cv.M[top] = 'gold' if focus else 'iron'
+            cv.H[:] = 2.0; cv.M[:] = 'wood' if focus else 'wooddk'
+            top = y < 2; cv.H[top] = 3.0; cv.M[top] = 'rope' if focus else 'wooddk'
             mid = (y >= 2) & (y < 26); cv.H[mid] = (2.0 + np.sin(np.pi * (y - 2) / 24) * 0.5)[mid]
-            st = ((y == 4) | (y == 23)) & ((x % 6) < 3); cv.put(st, cv.H + 0.7, 'parch' if focus else 'bone'); cv.T[st] = -1.2
-            bead = (y >= 26) & (y < 28); cv.H[bead] = 3.0; cv.M[bead] = 'gold' if focus else 'iron'
+            seam = (y == 14) & mid; cv.H[seam] = 1.2
+            bead = (y >= 26) & (y < 28); cv.H[bead] = 3.0; cv.M[bead] = 'rope' if focus else 'irondk'
             lo = y >= 28; cv.H[lo] = 1.4; cv.M[lo] = 'irondk'
         return body
     def hcaps(focus):
@@ -424,8 +409,7 @@ def pieces():
             for cx in (7.5, cv.w - 7.5):
                 br = (np.abs(cv.xx + 0.5 - cx) < 6) & (cv.yy >= 1) & (cv.yy < 28)
                 cv.put(br, 3.4, 'iron'); cv.G[br] = 1
-                g = disc(cv, cx, 14.5, 3.4); cv.put(g, 5 + dome(cv, cx, 14.5, 3.4), 'gem-' + ('done' if focus else 'sapphire'))
-                stud(cv, cx, 4.5, 1.4, 'gold', 3.4); stud(cv, cx, 24.5, 1.4, 'gold', 3.4)
+                for yy0 in (5.5, 14.5, 23.5): stud(cv, cx, yy0, 1.5, 'irondk', 3.4)
         return caps
     for focus in (0, 1):
         nm = 'entete' + ('-focus' if focus else '')
@@ -435,15 +419,15 @@ def pieces():
     def plate(cv):
         y = cv.yy; cv.A[:] = True; cv.G[:] = 0
         cv.M[:] = 'wooddk'; cv.H[:] = 2.0
-        rim = (y < 2) | (y >= 28); cv.M[rim] = 'gold'; cv.H[rim] = 2.8
+        rim = (y < 2) | (y >= 28); cv.M[rim] = 'rope'; cv.H[rim] = 2.8
         cv.H[y == 2] = 1.6; cv.H[y == 27] = 1.6
-        mid = (y >= 3) & (y < 27); cv.M[mid] = 'void'; cv.H[mid] = 1.2
+        mid = (y >= 3) & (y < 27); cv.M[mid] = 'wooddk'; cv.H[mid] = 1.4
     def pcaps(cv):
         for side in (0, 1):
             cx = 9 if side == 0 else cv.w - 9
             fl = sup(lambda d, k: d.polygon([((cx - 8) * k, 15 * k), (cx * k, 3 * k), ((cx + 8) * k, 15 * k), (cx * k, 27 * k)], fill=255), cv.w, 30)
-            cv.put(fl, 3.2 + np.clip(ndimage.distance_transform_edt(fl), 0, 3) * 0.6, 'gold')
-            g = disc(cv, cx, 15, 3.2); cv.put(g, 6 + dome(cv, cx, 15, 3.2), 'gem-amethyst')
+            cv.put(fl, 3.2 + np.clip(ndimage.distance_transform_edt(fl), 0, 3) * 0.6, 'iron')
+            g = disc(cv, cx, 15, 2.6); cv.put(g, 5 + dome(cv, cx, 15, 2.6), 'irondk')
     bar3('bandeau', 30, 20, plate, pcaps)
 
     # buttons with text, 28 px: normal / hover / pressed; iron and gold (alert) faces
@@ -455,16 +439,16 @@ def pieces():
             rim = ins & (d < 2); bev = ins & (d >= 2) & (d < 4); fl = ins & (d >= 4)
             inv = state == 'p'
             dome_y = np.sin(np.pi * np.clip((cv.yy - 4) / 19.0, 0, 1)) * (1.0 if not inv else -0.8)
-            cv.put(rim, 3.6 + np.sin(np.pi * np.clip(d / 2, 0, 1)) * 0.6, 'gold')
+            cv.put(rim, 3.6 + np.sin(np.pi * np.clip(d / 2, 0, 1)) * 0.6, 'wooddk')
             cv.put(bev, (3.4 - (d - 2) * 0.7) if not inv else (1.0 + (d - 2) * 0.5), face)
             cv.put(fl, 2.0 + dome_y, face)
             cv.T[fl] = -0.6
             if state == 'h': cv.T[ins] += 0.9
             if state == 'p': cv.T[ins] -= 0.6
             for xx0 in (3.5, w - 3.5):
-                for yy0 in (3.5, 24.5): stud(cv, xx0, yy0, 1.5, 'gold', 3.6)
+                for yy0 in (3.5, 24.5): stud(cv, xx0, yy0, 1.4, 'iron', 3.6)
         return body
-    for face in ('steel', 'lacquer'):
+    for face in ('wood', 'lacquer'):
         for st in ('n', 'h', 'p'):
             nm = f"btn{'-or' if face == 'lacquer' else ''}-{st}"
             bar3(nm, 28, 8, button(face, st), L=800)
@@ -694,6 +678,108 @@ def banners():
             save(render(cv), f'banniere-{ci}-{cname}')
 
 
+# ------------------------------------------------------------------ wanted posters
+FONTS = os.path.join(HERE, '..', 'mods', 'thousand-sunny', 'fonts')
+POSTER = (110, 158)  # logical px
+PHOTO = (9, 30, 92, 62)  # x, y, w, h inside the poster
+
+
+def font(name, size):
+    from PIL import ImageFont
+    return ImageFont.truetype(os.path.join(FONTS, name), size)
+
+
+def save_im(im, name):
+    im.resize((im.width * 2, im.height * 2), Image.NEAREST).save(os.path.join(OUT, name + '.png'), optimize=True)
+
+
+def text_center(d, cx, y, txt_, f, fill, stroke=0, stroke_fill=None):
+    w = d.textlength(txt_, font=f)
+    d.text((cx - w / 2, y), txt_, font=f, fill=fill, stroke_width=stroke, stroke_fill=stroke_fill)
+
+
+def paper(w, h, seed=1, base=(230, 207, 152)):
+    rng = np.random.default_rng(seed)
+    yy, xx = np.mgrid[0:h, 0:w]
+    n = rng.normal(0, 1, (h, w))
+    n = ndimage.gaussian_filter(n, 1.2) * 9 + ndimage.gaussian_filter(rng.normal(0, 1, (h, w)), 6) * 22
+    edge = np.minimum(np.minimum(xx, w - 1 - xx), np.minimum(yy, h - 1 - yy)).astype(np.float32)
+    burn = np.clip(1 - edge / 9.0, 0, 1) ** 1.6 * 70
+    a = np.zeros((h, w, 4), np.float32)
+    for i, c in enumerate(base):
+        a[..., i] = c + n - burn * (1.0 if i == 2 else 0.75 if i == 1 else 0.55)
+    q = np.round(a[..., :3] / 6) * 6
+    a[..., :3] = q
+    a[..., 3] = 255
+    torn = rng.random((h, w)) < 0.35
+    ragged = (edge < 1) & torn
+    a[ragged, 3] = 0
+    for _ in range(3):  # stains
+        cx, cy, r = rng.integers(10, w - 10), rng.integers(10, h - 10), rng.integers(5, 12)
+        m = (xx - cx) ** 2 + (yy - cy) ** 2 < r * r
+        a[m, :3] *= 0.93
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), 'RGBA')
+
+
+def posters():
+    from PIL import ImageDraw as D_
+    W_, H_ = POSTER
+    im = paper(W_, H_)
+    d = D_.Draw(im)
+    ink = (58, 36, 20, 255)
+    text_center(d, W_ / 2, 4, 'WANTED', font('Cinzel-Black.ttf', 19), ink)
+    x, y, w, h = PHOTO
+    d.rectangle([x - 2, y - 2, x + w + 1, y + h + 1], outline=ink, width=1)
+    d.rectangle([x, y, x + w - 1, y + h - 1], fill=(196, 172, 122, 255))
+    text_center(d, W_ / 2, 95, 'DEAD OR ALIVE', font('Cinzel-Black.ttf', 10), ink)
+    d.line([(12, 146), (W_ - 12, 146)], fill=(120, 90, 60, 255))
+    text_center(d, W_ / 2, 147, 'MARINE', font('Cinzel-Bold.ttf', 8), (120, 90, 60, 255))
+    save_im(im, 'affiche')
+    # hover / shown variants: a red pin on top
+    pin = im.copy(); dp = D_.Draw(pin)
+    dp.ellipse([W_ / 2 - 4, -1, W_ / 2 + 4, 7], fill=(200, 38, 46, 255), outline=(90, 16, 20, 255))
+    dp.point([(W_ / 2 - 2, 1)], fill=(255, 190, 180, 255))
+    save_im(pin, 'affiche-epinglee')
+    # stamps, slanted
+    for key, word, col in (('blocked', 'NEEDS YOU!', (200, 38, 46)), ('done', 'REPORT!', (40, 120, 60))):
+        f = font('Cinzel-Black.ttf', 13)
+        tw = int(D_.Draw(Image.new('L', (1, 1))).textlength(word, font=f)) + 12
+        st = Image.new('RGBA', (tw, 22), (0, 0, 0, 0)); ds = D_.Draw(st)
+        ds.rectangle([0, 0, tw - 1, 21], outline=col + (230,), width=2)
+        text_center(ds, tw / 2, 2, word, f, col + (230,))
+        rng = np.random.default_rng(len(word))
+        a = np.array(st); holes = (rng.random(a.shape[:2]) < 0.12) & (a[..., 3] > 0); a[holes, 3] = 90
+        st = Image.fromarray(a).rotate(12, resample=Image.NEAREST, expand=True)
+        save_im(st, f'tampon-{key}')
+    # cork board tile, cropped by the board
+    rng = np.random.default_rng(4)
+    cw, ch = 300, 1600
+    base = np.array([168, 116, 62], np.float32)
+    n = ndimage.gaussian_filter(rng.normal(0, 1, (ch, cw)), 0.8) * 14 + ndimage.gaussian_filter(rng.normal(0, 1, (ch, cw)), 4) * 10
+    a = np.zeros((ch, cw, 3), np.float32)
+    for i in range(3): a[..., i] = base[i] + n * (1.0 if i == 0 else 0.85 if i == 1 else 0.6)
+    dots = rng.random((ch, cw)) < 0.05; a[dots] *= 0.72
+    a = np.round(a / 5) * 5
+    Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), 'RGB').resize((cw * 2, ch * 2), Image.NEAREST).save(os.path.join(OUT, 'liege.png'), optimize=True)
+    # the title lettering: bold yellow, thick dark-blue outline, a drop shadow
+    f = font('Cinzel-Black.ttf', 21)
+    word = 'THOUSAND SUNNY'
+    tw = int(D_.Draw(Image.new('L', (1, 1))).textlength(word, font=f)) + 12
+    t = Image.new('RGBA', (tw, 34), (0, 0, 0, 0)); dt = D_.Draw(t)
+    dt.text((6, 6), word, font=f, fill=(10, 16, 40, 200), stroke_width=3, stroke_fill=(10, 16, 40, 200))
+    dt.text((5, 4), word, font=f, fill=(255, 210, 63, 255), stroke_width=3, stroke_fill=(29, 47, 107, 255))
+    a = np.array(t)
+    yy = np.mgrid[0:34, 0:tw][0]
+    gold = (a[..., 0] > 200) & (a[..., 1] > 150) & (a[..., 2] < 120)
+    a[gold & (yy > 17), 0:3] = (240, 150, 30)
+    t = Image.fromarray(a)
+    save_im(t, 'titre')
+    META['titre'] = {'w': tw, 'h': 34}
+    # berry sign
+    g = glyph(['.X.X..', 'XXXXX.', '.X.X.X', '.XXXX.', '.X.X.X', 'XXXXX.', '.X.X..'])
+    save(emboss(g, 'gold', 1, 2.0), 'ic-berry')
+
+
 # ------------------------------------------------------------------ portraits
 RACE = {'elfe': 'elf', 'orque': 'orc', 'humain': 'human', 'mort-vivant': 'undead', 'nain': 'dwarf'}
 CLS = {'mage': 'mage', 'artificier': 'artificer', 'guerrier': 'warrior', 'pretre': 'priest', 'rodeur': 'ranger', 'voleur': 'rogue'}
@@ -797,7 +883,7 @@ def portraits():
 
 
 if __name__ == '__main__':
-    what = sys.argv[1:] or ['pieces', 'marks', 'gems', 'icons', 'banners', 'portraits']
+    what = sys.argv[1:] or ['pieces', 'marks', 'gems', 'icons', 'banners', 'posters']
     for w in what: globals()[w]()
     mp = os.path.join(OUT, 'meta.json')
     old = json.load(open(mp)) if os.path.exists(mp) else {}
