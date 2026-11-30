@@ -550,7 +550,7 @@ export default class Place {
       .children(things.map((th) => th.el))
       .children(this.smoke());
 
-    const panel = imm ? null : div().flex_none().h_full().pl(GUTTER).pr(GUTTER).py(GUTTER).child(commandPanel(boardWidth(), this.minimap(units, vw), sel, { on: this.live, toggle: () => setShared("sunny.anim", !this.live) }));
+    const panel = imm ? null : div().flex_none().h_full().pl(GUTTER).pr(GUTTER).py(GUTTER).child(commandPanel(boardWidth(), this.minimap(units, vw), { on: this.live, toggle: () => setShared("sunny.anim", !this.live) }));
 
     return h_flex().id("place").size_full().bg("#0a1120")
       .on_size_change((s, cx) => {

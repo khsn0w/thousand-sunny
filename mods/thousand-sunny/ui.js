@@ -110,12 +110,6 @@ export const portrait = (h, size = 22) =>
   div().flex_none().size(size).rounded_full().overflow_hidden().bg("#d9c69a").border_1().border_color(P.goldLo)
     .child(image(art(`heros/${h.key}-buste`)).w(size).h(size * 1.15).mt(Math.round(size * 0.02)));
 
-/** A captain full bust in a rounded card, for the crew card (66 x 98 box kept). */
-export const portraitCard = (h) =>
-  div().flex_none().w(62).h(72).rounded(10).overflow_hidden().border_1().border_color(P.line)
-    .bg("#d9c69a").flex().items_end().justify_center()
-    .child(image(art(`heros/${h.key}-buste`)).w(60).h(66));
-
 /** A flat rounded well behind text. */
 export function well(el, { bg = P.panel2 } = {}) {
   return el.relative().bg(bg).rounded(6).border_1().border_color(P.line);

@@ -25,7 +25,6 @@ export const DEMO_AGENTS = [
 ];
 
 /** The unit the command panel shows in a demo. */
-export const DEMO_SELECTED = { ...DEMO_AGENTS[4], tab_name: "Find the One Piece", space_name: "Wano" };
 
 /** The chronicle shown in a demo (English; a demo is for screenshots). */
 const m = (min) => Date.now() - min * 60_000;

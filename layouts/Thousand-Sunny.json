@@ -72,7 +72,7 @@
               "id": "commande",
               "type": "block",
               "size": {
-                "px": 400
+                "px": 130
               },
               "content": {
                 "mod": "thousand-sunny",
