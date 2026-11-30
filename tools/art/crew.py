@@ -121,6 +121,9 @@ def draw(key, pose):
         s.e(hx0 - 3, hy0 - 8, hx1 + 2, hy0 + 6, shade(c['hair'], 1.6))
         s.e(hx0 - 4, hy0 - 8, hx1 + 4, hy0 + 9, c['hair'])
 
+    if c.get('cape'):
+        s.poly([(tx0 - 3, ty0), (tx1 + 3, ty0), (tx1 + 6, FY - 2), (tx0 - 6, FY - 2)], c['cape'])
+        s.r(tx0 - 3, ty0, tx0 + 1, ty0 + 2, '#ffd23f'); s.r(tx1 - 1, ty0, tx1 + 3, ty0 + 2, '#ffd23f')
     # legs
     if pose.sit:
         s.r(tx0 - 2, FY - 6, tx1 + 2, FY - 1, c['bottom'])
@@ -254,6 +257,9 @@ def hats(s, c, hx0, hy0, hx1, hy1, cx):
         s.r(hx0 - 1, hy0 + 2, hx1 + 1, hy0 + 4, '#e86a9a')
         s.r(cx - 5, hy0 - 6, cx + 5, hy0 + 3, '#e86a9a')
         s.r(cx - 1, hy0 - 4, cx + 1, hy0 + 1, '#ffffff'); s.r(cx - 3, hy0 - 3, cx + 3, hy0 - 1, '#ffffff')
+    elif hat == 'cap':
+        s.r(hx0, hy0 - 1, hx1, hy0 + 4, c['capcol']); s.r(hx0 - 2, hy0 + 3, cx, hy0 + 5, c['capcol'])
+        s.r(hx0, hy0 + 2, hx1, hy0 + 4, c.get('capband', c['capcol']))
     elif hat == 'mini':
         s.r(cx - 4, hy0 - 11, cx + 4, hy0 - 4, '#1f1f2a'); s.r(cx - 6, hy0 - 5, cx + 6, hy0 - 3, '#1f1f2a')
         s.r(cx - 4, hy0 - 7, cx + 4, hy0 - 6, '#c8262e')
