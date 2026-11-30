@@ -1,13 +1,13 @@
 // World of Codecraft: French and English, picked automatically.
-// The language is detected once per start from the system (WOCC_LANG if set, else macOS
+// The language is detected once per start from the system (SUNNY_LANG if set, else macOS
 // AppleLanguages, else LC_ALL / LC_MESSAGES / LANG): French when it starts with "fr", English
-// otherwise. It is shared with every copy of the mod (shared "wocc.lang"), so the header, the board,
-// the pane headers and the village all speak the same language. Force it with WOCC_LANG=fr|en in the
+// otherwise. It is shared with every copy of the mod (shared "sunny.lang"), so the header, the board,
+// the pane headers and the village all speak the same language. Force it with SUNNY_LANG=fr|en in the
 // environment Herdr starts from, or with "lang": "fr" | "en" in a block's props.
 
 import { exec, shared, setShared, props } from "herdr";
 
-const KEY = "wocc.lang";
+const KEY = "sunny.lang";
 let asked = false;
 
 /** "fr" or "en". */
@@ -24,7 +24,7 @@ export function detectLang(cx) {
   cx.spawn(async () => {
     try {
       const r = await exec("sh", ["-c",
-        'if [ -n "$WOCC_LANG" ]; then echo "$WOCC_LANG"; exit; fi; ' +
+        'if [ -n "$SUNNY_LANG" ]; then echo "$SUNNY_LANG"; exit; fi; ' +
         '(defaults read -g AppleLanguages 2>/dev/null | sed -n 2p | tr -d " \\"(),"); ' +
         'echo "${LC_ALL:-${LC_MESSAGES:-$LANG}}"']);
       const first = (r.stdout ?? "").split("\n").map((s) => s.trim()).find(Boolean) ?? "";

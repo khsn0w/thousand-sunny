@@ -33,16 +33,16 @@ in Valbrume, a village drawn in isometric pixel art, built around one big termin
 
 ## Install
 
-Ask your agent to add `herdr.dev/layouts/kevinpardo/world-of-codecraft`, or:
+Ask your agent to add `herdr.dev/layouts/kevinpardo/thousand-sunny`, or:
 
 ```sh
-git clone https://github.com/kevinpardo/world-of-codecraft
-cd world-of-codecraft
+git clone https://github.com/kevinpardo/thousand-sunny
+cd thousand-sunny
 tools/install.sh                  # copies the layout, theme and mod into ~/.config/herdr-app
-herdr-app do layout.switch '{"name":"World-of-Codecraft"}'
+herdr-app do layout.switch '{"name":"Thousand-Sunny"}'
 ```
 
-Then merge `mods/world-of-codecraft/KEYS.json` into your `keys.json`: `ctrl-shift-i`
+Then merge `mods/thousand-sunny/KEYS.json` into your `keys.json`: `ctrl-shift-i`
 switches the immersive mode, `ctrl-shift-j` toggles the village and `ctrl-shift-b` toggles
 the left column. Run `tools/install.sh`
 again after a `git pull`. It installs real files, not symlinks: Herdr loads images and
@@ -51,7 +51,7 @@ reloads mods only from real files inside its home.
 ### Activity scenes (optional)
 
 The scenes need each agent to say what it is doing. Two small integrations write that to
-`~/.local/state/world-of-codecraft/<terminal>.json`:
+`~/.local/state/thousand-sunny/<terminal>.json`:
 
 ```sh
 tools/install.sh --integrations
@@ -59,13 +59,13 @@ tools/install.sh --integrations
 
 - **OpenCode:** the plugin is linked into `~/.config/opencode/plugins/` and loads at the
   next start.
-- **Claude Code:** the hook is linked to `~/.claude/hooks/wocc-activity.py`. Register it
+- **Claude Code:** the hook is linked to `~/.claude/hooks/sunny-activity.py`. Register it
   in `~/.claude/settings.json` for these events: `UserPromptSubmit`, `PreToolUse`,
   `PostToolUse`, `PostToolUseFailure`, `PreCompact`, `SubagentStart`, `SubagentStop`,
   `Stop`, `SessionStart`, `SessionEnd`. Each entry looks like this:
 
   ```json
-  { "hooks": [{ "type": "command", "command": "python3 \"$HOME/.claude/hooks/wocc-activity.py\" 2>/dev/null || true", "timeout": 5 }] }
+  { "hooks": [{ "type": "command", "command": "python3 \"$HOME/.claude/hooks/sunny-activity.py\" 2>/dev/null || true", "timeout": 5 }] }
   ```
 
   The hook answers `{"async": true}` at once, so it never slows Claude down, and does
@@ -74,7 +74,7 @@ tools/install.sh --integrations
 ## Language
 
 The interface is in French when your system language is French, and in English otherwise.
-To force one, start Herdr with `WOCC_LANG=fr` or `WOCC_LANG=en`.
+To force one, start Herdr with `SUNNY_LANG=fr` or `SUNNY_LANG=en`.
 
 ## What it reads and runs
 

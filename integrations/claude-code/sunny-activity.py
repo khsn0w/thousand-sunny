@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """World of Codecraft (Herdr layout): what each Claude Code agent is doing, for the village.
 
-Claude Code hook (async, never blocks). Writes ~/.local/state/world-of-codecraft/<HC_TERMINAL_ID>.json, read by
-~/.config/herdr-app/mods/world-of-codecraft/activite.js to pick the hero's scene while Herdr says "working".
+Claude Code hook (async, never blocks). Writes ~/.local/state/thousand-sunny/<HC_TERMINAL_ID>.json, read by
+~/.config/herdr-app/mods/thousand-sunny/activite.js to pick the hero's scene while Herdr says "working".
 
   act      pense (thinking) | eclaire (reading/searching) | code (editing) | commande (bash)
            | test (running tests) | web (web search/fetch) | medite (compacting) | fini (turn over)
@@ -27,7 +27,7 @@ except Exception:
 # tell Claude Code not to wait for us (async hook response), then do the work
 print('{"async": true}', flush=True)
 
-DIR = os.path.expanduser("~/.local/state/world-of-codecraft")
+DIR = os.path.expanduser("~/.local/state/thousand-sunny")
 os.makedirs(DIR, exist_ok=True)
 path = os.path.join(DIR, f"{term}.json")
 name = ev.get("hook_event_name", "")

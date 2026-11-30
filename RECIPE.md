@@ -32,7 +32,7 @@ the clock. The art is original: it imitates no existing game.
   At the bottom are "+ Quest" (new tab) and "+ District" (new space) buttons.
 - **Terminal** (centre). The tab block sits inside four `rail` blocks (14 px gilded
   moulding). Panes use JetBrains Mono on dark oak `#1a1411`, theme
-  `World-of-Codecraft`; the text size is left to Herdr's settings. Each pane header (30 px) is an oak plank with rivets and holds:
+  `Thousand-Sunny`; the text size is left to Herdr's settings. Each pane header (30 px) is an oak plank with rivets and holds:
   - the hero portrait;
   - "Name, Race class", the program and a state gem with its label;
   - the tab title and folder;
@@ -87,21 +87,21 @@ the clock. The art is original: it imitates no existing game.
   dawn and dusk). Window and campfire glows pulse, and chimneys smoke.
 - **Chronicle:** it logs arrivals, departures and state changes ("[Mage Tower] Gromdal,
   Dwarf mage (Claude Code) sets out on a quest"). It is kept in the store key
-  `wocc.chronicle`.
-- **Language:** French or English, detected once per start (see `i18n.js`): `WOCC_LANG`
+  `sunny.chronicle`.
+- **Language:** French or English, detected once per start (see `i18n.js`): `SUNNY_LANG`
   if set, else macOS `AppleLanguages`, else `LC_ALL` / `LC_MESSAGES` / `LANG`; French when
-  it starts with `fr`. Shared with every copy of the mod through the store key `wocc.lang`.
+  it starts with `fr`. Shared with every copy of the mod through the store key `sunny.lang`.
   A block's `props.lang` (`"fr"` / `"en"`) forces it.
-- **Keys** (`layout:World-of-Codecraft`): ctrl-shift-i switches the immersive mode
-  (`world-of-codecraft.mode`), ctrl-shift-j toggles the bottom village, and ctrl-shift-b
+- **Keys** (`layout:Thousand-Sunny`): ctrl-shift-i switches the immersive mode
+  (`thousand-sunny.mode`), ctrl-shift-j toggles the bottom village, and ctrl-shift-b
   toggles the left column (`gauche`).
 
 ## Activity scenes and village life
 
 - **What a hero is doing**, not just its state: while Herdr says `working`, the hero plays
-  a scene read from `~/.local/state/world-of-codecraft/<terminal address>.json`, written by
-  the optional integrations (`integrations/claude-code/wocc-activity.py`, an async Claude
-  Code hook; `integrations/opencode/wocc-activity.js`, an OpenCode plugin). Tests, commits
+  a scene read from `~/.local/state/thousand-sunny/<terminal address>.json`, written by
+  the optional integrations (`integrations/claude-code/sunny-activity.py`, an async Claude
+  Code hook; `integrations/opencode/sunny-activity.js`, an OpenCode plugin). Tests, commits
   and pushes are recognised only as real commands (start of line or after `;` `&` `|` `(`),
   with heredoc bodies and quoted strings removed first, so "git push" in a message doesn't count. Fields: `act`,
   `outil`, `coups`, `err` / `errT`, `errTache`, `subs`, `tache`, `essai {ok, t}`,
@@ -126,7 +126,7 @@ the clock. The art is original: it imitates no existing game.
   barn, the tavern cat, a stag at dawn and dusk, sparrows over the fields, fish leaping in the
   river, a treasury of up to 5 coins (account A's week left, cduo only) and fair pennants the
   day before the weekly reset.
-- **« Animations » toggle** under the minimap (store key `wocc.anim`, default on). Off:
+- **« Animations » toggle** under the minimap (store key `sunny.anim`, default on). Off:
   heroes stand on still frames, no walking, no scenes, enemies, village life or smoke, and
   no activity polling (about 10 % of a core instead of 27 % on an M2 Pro).
 
@@ -137,7 +137,7 @@ panel below (its own block, role `commande`, 400 px, hidden in Workshop); on the
 terminal swap places: a second village block (`place-immersion`, weight 1, `props.immersion: true`, no panel
 inside, hidden in Workshop) fills the space above, the framed terminal (`arene`) shrinks to 400 px below
 (resizable), and the bottom village (`place`) is hidden. The header's « Immersion » / « Atelier » (Workshop)
-button and ctrl-shift-i (`world-of-codecraft.mode`, read by the header) run `layout.show` / `layout.hide` /
+button and ctrl-shift-i (`thousand-sunny.mode`, read by the header) run `layout.show` / `layout.hide` /
 `layout.resize`: layout clicks, so the mode survives restarts. Only the shown village writes the chronicle;
 a hidden one keeps no timers. The layout sets no terminal text size, so Herdr's settings choose it.
 - **No zoom: more map, baked by the village's own engine.** The direction A art pipeline (procedural voxel
@@ -152,8 +152,8 @@ a hidden one keeps no timers. The layout sets no terminal text size, so Herdr's 
   reuses the composite.
 - **Camera:** horizontal and vertical (drag, two-axis wheel), kept inside the bands; selecting a hero
   brings the village back into view.
-- **Panel bridge:** the village publishes its camera and units to the store (`wocc.view`, only when
-  they change, at most every 300 ms); the panel's minimap reads it and a click writes `wocc.goto`.
+- **Panel bridge:** the village publishes its camera and units to the store (`sunny.view`, only when
+  they change, at most every 300 ms); the panel's minimap reads it and a click writes `sunny.goto`.
 
 ## Built from
 
@@ -170,7 +170,7 @@ a hidden one keeps no timers. The layout sets no terminal text size, so Herdr's 
   The root has `titlebar: none`, background `#120c0e`, `font` JetBrains Mono, `ui_font`
   Alegreya Sans, no `font_size`, and a PNG `preview`. There is one layout file; the
   immersive mode is a set of layout clicks on it.
-- **The mod** is `mods/world-of-codecraft`, one mod with roles picked by `props.role`:
+- **The mod** is `mods/thousand-sunny`, one mod with roles picked by `props.role`:
   - `fronton.js`: the top bar and the immersive-mode switch
   - `tableau.js`: the districts column
   - `rail`: the gilded moulding
@@ -194,7 +194,7 @@ a hidden one keeps no timers. The layout sets no terminal text size, so Herdr's 
 - **Timers:** one shared 100 ms timer runs only while a visible unit animates or walks,
   and stops when its village block (`place` or `place-immersion`) is hidden. The clock ticks every 30 s; the sky and quotas
   update every 60 s.
-- **Files read and programs run:** the activity files in `~/.local/state/world-of-codecraft/`
+- **Files read and programs run:** the activity files in `~/.local/state/thousand-sunny/`
   (if the integrations are installed) and `~/.local/state/claude-duo/quota-{A,B}.json`
   (cduo, if present). Once per start it runs `sh` to read the system language
   (`defaults read -g AppleLanguages`, `$LANG`). No network calls.
@@ -236,7 +236,7 @@ a hidden one keeps no timers. The layout sets no terminal text size, so Herdr's 
 
 ## Done when
 
-- `herdr-app check mods/world-of-codecraft` passes and `herdr-app status` shows no
+- `herdr-app check mods/thousand-sunny` passes and `herdr-app status` shows no
   errors.
 - Each agent appears at its class building. Blocked shows `!` and a red ring. Focusing
   another agent glides the camera, and a minimap click moves it.

@@ -69,23 +69,23 @@ import { heroOf, guards, C as KC } from "./kit.js";
 import { DEMO_SELECTED } from "./demo.js";
 import { WORLD } from "./monde-data.js";
 
-const MONDE = "mods/world-of-codecraft/art/monde";
+const MONDE = "mods/thousand-sunny/art/monde";
 const DOT = { blocked: KC.quest, done: KC.gold, working: "#7dff6a", idle: "#cfc8da", garde: "#9aa4b1" };
 
 /** Role "commande" (immersive layout): the command panel beside the terminal, under the board. The village
- *  is another block, so the minimap reads its camera and units from the store (wocc.view, written by
- *  place.js) and a click asks it to move there (wocc.goto). */
+ *  is another block, so the minimap reads its camera and units from the store (sunny.view, written by
+ *  place.js) and a click asks it to move there (sunny.goto). */
 export class Commande {
   init() { this.w = 262; }
 
   minimap() {
-    const v = shared("wocc.view") ?? { cam: 0, vw: 1200, dots: [] };
+    const v = shared("sunny.view") ?? { cam: 0, vw: 1200, dots: [] };
     const mw = this.w - MINI_INSET, k = mw / WORLD.w, mh = Math.round(WORLD.h * k);
     return div().id("minicarte").relative().w(mw).h(mh).flex_none().cursor_pointer()
       .tooltip(t("mapTip"))
       .on_mouse_down("left", (e, cx) => {
         const lx = e.local_position?.x;
-        if (typeof lx === "number") setShared("wocc.goto", { x: (lx / mw) * WORLD.w, at: Date.now() });
+        if (typeof lx === "number") setShared("sunny.goto", { x: (lx / mw) * WORLD.w, at: Date.now() });
         cx.stop_propagation();
       })
       .child(image(`${MONDE}/minicarte.png`).absolute().left(0).top(0).w(mw).h(mh))
@@ -105,9 +105,9 @@ export class Commande {
   }
 
   render() {
-    const on = shared("wocc.anim") !== false;
+    const on = shared("sunny.anim") !== false;
     return div().id("commande-bloc").size_full()
       .on_size_change((s, cx) => { if (Math.abs(s.width - this.w) > 2) { this.w = s.width; cx.notify(); } })
-      .child(commandPanel(this.w, this.minimap(), this.selected(), { on, toggle: () => setShared("wocc.anim", !on) }));
+      .child(commandPanel(this.w, this.minimap(), this.selected(), { on, toggle: () => setShared("sunny.anim", !on) }));
   }
 }

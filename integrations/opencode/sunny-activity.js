@@ -1,6 +1,6 @@
 // World of Codecraft (Herdr layout): what this OpenCode agent is doing, for the village.
-// Same file and fields as the Claude Code hook integrations/claude-code/wocc-activity.py:
-// ~/.local/state/world-of-codecraft/<HC_TERMINAL_ID>.json, read by ~/.config/herdr-app/mods/world-of-codecraft/activite.js.
+// Same file and fields as the Claude Code hook integrations/claude-code/sunny-activity.py:
+// ~/.local/state/thousand-sunny/<HC_TERMINAL_ID>.json, read by ~/.config/herdr-app/mods/thousand-sunny/activite.js.
 // OpenCode is a ranger (barn and fields): its creatures come from that district (wolf, boar).
 // Outside Herdr (no HC_TERMINAL_ID) it does nothing. Child sessions' tools are ignored.
 
@@ -20,7 +20,7 @@ const PUSH = new RegExp(AT + String.raw`git\s+(-C\s+\S+\s+)?push\b`, "m");
 export const WoccActivityPlugin = async () => {
   const term = process.env.HC_TERMINAL_ID;
   if (!term) return {};
-  const dir = path.join(os.homedir(), ".local", "state", "world-of-codecraft");
+  const dir = path.join(os.homedir(), ".local", "state", "thousand-sunny");
   const file = path.join(dir, `${term}.json`);
   const children = new Set(); // child session ids (subagents)
   const commands = new Map(); // callID -> bash command (to read it back after the call)
@@ -97,7 +97,7 @@ export const WoccActivityPlugin = async () => {
 };
 
 export default {
-  id: "world-of-codecraft.activity",
+  id: "thousand-sunny.activity",
   server: WoccActivityPlugin,
   setup() {},
 };

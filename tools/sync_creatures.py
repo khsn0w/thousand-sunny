@@ -12,7 +12,7 @@ import json, os
 import numpy as np
 from PIL import Image
 
-MOD = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "mods", "world-of-codecraft")
+MOD = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "mods", "thousand-sunny")
 SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sources")
 OUT = os.path.join(MOD, "art", "creatures")
 

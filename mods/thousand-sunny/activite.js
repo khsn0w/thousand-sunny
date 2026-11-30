@@ -1,6 +1,6 @@
 // What each hero is doing while Herdr says "working", from the Claude Code hook
-// (integrations/claude-code/wocc-activity.py and integrations/opencode/wocc-activity.js in the repo
-// → ~/.local/state/world-of-codecraft/<terminal>.json), and the scenes it plays:
+// (integrations/claude-code/sunny-activity.py and integrations/opencode/sunny-activity.js in the repo
+// → ~/.local/state/thousand-sunny/<terminal>.json), and the scenes it plays:
 //   pense    thinking            idle pose + "…" bubble
 //   eclaire  reading, searching  walks to the forest edge near its building, ravens circling
 //   combat   editing code        fights a creature drawn for the task (imp, wolf, goblin); every successful
@@ -24,7 +24,7 @@ import { hash, UI, C, heroOf } from "./kit.js";
 import { CREATURES } from "./creatures-data.js";
 import { t as tr } from "./i18n.js";
 
-const ART = "mods/world-of-codecraft/art";
+const ART = "mods/thousand-sunny/art";
 const CRE = `${ART}/creatures`;
 const POLL = 1000;
 const STABLE = 8000; // the new scene must be asked for this long
@@ -37,7 +37,7 @@ const BOSS_BLOWS = 8; // the troll's
 const BOSS_AFTER = 3; // failed tools in a task before the troll comes
 const SPECIES = ["diablotin", "loup", "gobelin", "sanglier", "golem", "spectre"];
 /** Each district's own beasts. Mages (Claude Code) draw from the whole pool; the others (OpenCode = ranger
- *  at the barn, via integrations/opencode/wocc-activity.js) from their district's. */
+ *  at the barn, via integrations/opencode/sunny-activity.js) from their district's. */
 export const DISTRICT = { atelier: ["golem", "gobelin"], grange: ["loup", "sanglier"], temple: ["spectre"], etal1: ["gobelin", "loup"] };
 const HOME = { artificier: "atelier", rodeur: "grange", pretre: "temple", voleur: "etal1" };
 const clsOf = (a) => (a.demoHero ? { mage: "mage", artificer: "artificier", ranger: "rodeur", priest: "pretre", rogue: "voleur", warrior: "guerrier" }[a.demoHero.split("-")[1]] : heroOf(a.address, a.program).cls);
@@ -87,7 +87,7 @@ export class Activites {
     let changed = false;
     try {
       const now = Date.now();
-      const dir = `${home()}/.local/state/world-of-codecraft`;
+      const dir = `${home()}/.local/state/thousand-sunny`;
       for (const a of this.list ?? []) {
         if (a.demoAct) { changed = this.apply(a, a.demoAct, now) || changed; continue; }
         if (a.guard || a.status !== "working") { changed = this.apply(a, null, now) || changed; continue; }

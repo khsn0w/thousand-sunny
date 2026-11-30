@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Isometric pixel art for Valbrume (mods/world-of-codecraft/art).
+"""Isometric pixel art for Valbrume (mods/thousand-sunny/art).
 - terrain.png: the whole village ground baked (grass, paths, square, river, fields, trees),
   1000x170 art px upscaled x4 (2 logical px per art px on a 2x screen).
 - iso-*.svg (+ -nuit.svg lights): buildings, and iso.js: their placement manifest.
@@ -9,8 +9,8 @@ import os, sys, zlib, struct, math, json, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from gen import Px, OUTLINE
 
-OUT = os.path.expanduser("~/.config/herdr-app/mods/world-of-codecraft/art")
-MOD = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "mods", "world-of-codecraft")
+OUT = os.path.expanduser("~/.config/herdr-app/mods/thousand-sunny/art")
+MOD = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "mods", "thousand-sunny")
 W, H = 1000, 200
 CX, CY = 500, 110
 UP = 4

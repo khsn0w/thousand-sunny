@@ -6,7 +6,7 @@
 import { div, image } from "gpui-kit";
 import { h_flex } from "gpui-base";
 
-export const UIA = "mods/world-of-codecraft/art/ui";
+export const UIA = "mods/thousand-sunny/art/ui";
 
 // fonts (OFL, in fonts/): Cinzel for titles, Alegreya Sans for everything you read
 export const DECO = "Cinzel Decorative";

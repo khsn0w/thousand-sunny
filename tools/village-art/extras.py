@@ -5,7 +5,7 @@ from PIL import Image, ImageDraw, ImageFont
 from engine import Vol, render, trim, save2x, ramp, outline_of, vnoise2, hash3, BAYER, hx
 from tex import *
 
-FONT = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'mods', 'world-of-codecraft', 'fonts') + '/'
+FONT = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'mods', 'thousand-sunny', 'fonts') + '/'
 
 def mask_from(rows):
     return np.array([[c == 'X' for c in r] for r in rows])

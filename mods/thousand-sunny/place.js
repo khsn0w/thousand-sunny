@@ -25,11 +25,11 @@ import { DEMO_LOG } from "./demo.js";
 import { commandPanel, MINI_INSET } from "./commande.js";
 import { EXT } from "./terre-data.js";
 
-const ART = "mods/world-of-codecraft/art";
+const ART = "mods/thousand-sunny/art";
 const MONDE = `${ART}/monde`;
 const PANEL = 262; // command panel width (lines up with the quest board)
 const RANK = { blocked: 0, done: 1, working: 2, idle: 3, garde: 4 };
-const LOG_KEY = "wocc.chronicle";
+const LOG_KEY = "sunny.chronicle";
 const TICK = 100; // ms: the shared frame timer (10 fps)
 const ONLY_SELECTED = false; // if CPU is too high: frame-animate only the selected unit
 
@@ -83,7 +83,7 @@ export default class Place {
   init(_p, cx) {
     detectLang(cx);
     this.born = Date.now();
-    this.gotoAt = shared("wocc.goto")?.at; // ignore a minimap click left over from an earlier session
+    this.gotoAt = shared("sunny.goto")?.at; // ignore a minimap click left over from an earlier session
     this.w = 1400;
     this.camX = null;
     this.lastFocus = null;
@@ -94,7 +94,7 @@ export default class Place {
     this.sig = "";
     this.act = new Activites(); // what each hero does while working (Claude Code hook)
     this.amb = new Ambiance(); // village life: walkers, animals, treasury, fair (only when animated)
-    this.live = true; // the « Animations » toggle (shared wocc.anim): off = still images, no walk, no scenes
+    this.live = true; // the « Animations » toggle (shared sunny.anim): off = still images, no walk, no scenes
     try { this.log = JSON.parse(localStorage.getItem(LOG_KEY) ?? "[]"); } catch { this.log = []; }
     cx.timer.every(60_000, (cx) => { this.now = new Date(); cx.notify(); });
   }
@@ -349,10 +349,10 @@ export default class Place {
   // ---------------------------------------------------------------- the panel
 
   /** Immersive layout: the command panel is another block (commande.js, role "commande"). Tell it where the
-   *  camera and the units are (store key wocc.view, only when it changes, at most every 300 ms) and obey its
-   *  minimap clicks (wocc.goto). */
+   *  camera and the units are (store key sunny.view, only when it changes, at most every 300 ms) and obey its
+   *  minimap clicks (sunny.goto). */
   bridge(units, vw) {
-    const g = shared("wocc.goto");
+    const g = shared("sunny.goto");
     if (g && g.at !== this.gotoAt) {
       this.gotoAt = g.at;
       this.camX = g.x - vw / 2;
@@ -362,7 +362,7 @@ export default class Place {
     const view = { cam: Math.round(this.cam(vw)), vw: Math.round(vw), dots: units.map((u) => [Math.round(u.x / 8) * 8, Math.round(u.y / 8) * 8, u.a.status]) };
     const key = JSON.stringify(view);
     const now = Date.now();
-    if (key !== this.viewKey && now - (this.viewAt ?? 0) > 300) { this.viewKey = key; this.viewAt = now; setShared("wocc.view", view); }
+    if (key !== this.viewKey && now - (this.viewAt ?? 0) > 300) { this.viewKey = key; this.viewAt = now; setShared("sunny.view", view); }
   }
 
   minimap(units, vw) {
@@ -450,14 +450,14 @@ export default class Place {
     const nightK = sk.phase === "nuit" ? 1 : sk.phase === "jour" ? 0 : 0.55; // night layer over the day one
     const nightHeroes = sk.phase === "nuit";
 
-    this.live = shared("wocc.anim") !== false;
+    this.live = shared("sunny.anim") !== false;
     if (!this.live) for (const m of this.mob.values()) m.legs = [];
     let list = agents().map((a) => ({ ...a }));
     if (props()?.demo) list = this.demo(); // screenshots: only the demo heroes, none of the person's agents
     else if (this.hidden()) { // the other village keeps the chronicle; start afresh when shown again
       this.prev = null;
       try { this.log = JSON.parse(localStorage.getItem(LOG_KEY) ?? "[]"); } catch {}
-    } else if (shared("wocc.lang") || Date.now() - this.born > 4000) this.watch(list); // chronicle once the language is known
+    } else if (shared("sunny.lang") || Date.now() - this.born > 4000) this.watch(list); // chronicle once the language is known
     const order = [...list].sort((a, b) => RANK[a.status] - RANK[b.status] || b.seq - a.seq);
     if (!props()?.demo) setAgentOrder(order.map((a) => a.address));
     const gs = guards().slice(0, 4).map((p) => ({ address: p.terminal, pane: p.pane, guard: true, status: "garde", program: p.program, tab_name: p.title, focused: p.focused }));
@@ -530,7 +530,7 @@ export default class Place {
       .children(things.map((th) => th.el))
       .children(this.smoke());
 
-    const panel = imm ? null : commandPanel(PANEL, this.minimap(units, vw), sel, { on: this.live, toggle: () => setShared("wocc.anim", !this.live) });
+    const panel = imm ? null : commandPanel(PANEL, this.minimap(units, vw), sel, { on: this.live, toggle: () => setShared("sunny.anim", !this.live) });
 
     return h_flex().id("place").size_full().bg(C.slate)
       .on_size_change((s, cx) => {

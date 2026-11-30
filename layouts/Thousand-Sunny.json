@@ -6,7 +6,7 @@
     16,
     23
   ],
-  "theme": "World-of-Codecraft",
+  "theme": "Thousand-Sunny",
   "font": "JetBrains Mono",
   "ui_font": "Alegreya Sans",
   "terminal_padding": [
@@ -14,7 +14,7 @@
     8
   ],
   "terminal_opacity": 1,
-  "preview": "layouts/World-of-Codecraft.png",
+  "preview": "layouts/Thousand-Sunny.png",
   "background": "#120c0e",
   "padding": [
     0,
@@ -30,7 +30,7 @@
       },
       "window_drag": true,
       "content": {
-        "mod": "world-of-codecraft",
+        "mod": "thousand-sunny",
         "props": {
           "role": "fronton"
         }
@@ -62,7 +62,7 @@
               },
               "background": "#1d1410",
               "content": {
-                "mod": "world-of-codecraft",
+                "mod": "thousand-sunny",
                 "props": {
                   "role": "tableau"
                 }
@@ -75,7 +75,7 @@
                 "px": 400
               },
               "content": {
-                "mod": "world-of-codecraft",
+                "mod": "thousand-sunny",
                 "props": {
                   "role": "commande"
                 }
@@ -95,7 +95,7 @@
                 "weight": 1
               },
               "content": {
-                "mod": "world-of-codecraft",
+                "mod": "thousand-sunny",
                 "props": {
                   "role": "place",
                   "immersion": true
@@ -116,7 +116,7 @@
                     "px": 14
                   },
                   "content": {
-                    "mod": "world-of-codecraft",
+                    "mod": "thousand-sunny",
                     "props": {
                       "role": "rail",
                       "side": "top"
@@ -135,7 +135,7 @@
                         "px": 14
                       },
                       "content": {
-                        "mod": "world-of-codecraft",
+                        "mod": "thousand-sunny",
                         "props": {
                           "role": "rail",
                           "side": "left"
@@ -152,7 +152,7 @@
                         "pane": {
                           "header": {
                             "content": {
-                              "mod": "world-of-codecraft",
+                              "mod": "thousand-sunny",
                               "props": {
                                 "role": "pane"
                               }
@@ -183,7 +183,7 @@
                         "px": 14
                       },
                       "content": {
-                        "mod": "world-of-codecraft",
+                        "mod": "thousand-sunny",
                         "props": {
                           "role": "rail",
                           "side": "right"
@@ -199,7 +199,7 @@
                     "px": 14
                   },
                   "content": {
-                    "mod": "world-of-codecraft",
+                    "mod": "thousand-sunny",
                     "props": {
                       "role": "rail",
                       "side": "bottom"
@@ -223,7 +223,7 @@
         "px": 400
       },
       "content": {
-        "mod": "world-of-codecraft",
+        "mod": "thousand-sunny",
         "props": {
           "role": "place"
         }

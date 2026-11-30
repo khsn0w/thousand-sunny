@@ -28,25 +28,25 @@ say() { [ "$QUIET" = 1 ] || echo "$@"; }
 mkdir -p "$DEST/mods" "$DEST/layouts" "$DEST/themes"
 
 # the mod: an exact copy (rsync only rewrites what changed, so Herdr reloads once)
-[ -L "$DEST/mods/world-of-codecraft" ] && rm -f "$DEST/mods/world-of-codecraft"
-rsync -a --delete --exclude '.DS_Store' "$REPO/mods/world-of-codecraft/" "$DEST/mods/world-of-codecraft/"
-for f in layouts/World-of-Codecraft.json layouts/World-of-Codecraft.png themes/World-of-Codecraft.json; do
+[ -L "$DEST/mods/thousand-sunny" ] && rm -f "$DEST/mods/thousand-sunny"
+rsync -a --delete --exclude '.DS_Store' "$REPO/mods/thousand-sunny/" "$DEST/mods/thousand-sunny/"
+for f in layouts/Thousand-Sunny.json layouts/Thousand-Sunny.png themes/Thousand-Sunny.json; do
   [ -L "$DEST/$f" ] && rm -f "$DEST/$f" # a symlink left by an older setup
   rsync -a "$REPO/$f" "$DEST/$f"
 done
 # the immersive mode used to be a second layout: now it is a mode of this one
-rm -f "$DEST/layouts/World-of-Codecraft-Immersion.json" "$DEST/layouts/World-of-Codecraft-Immersion.png" "$DEST/layouts/.state/World-of-Codecraft-Immersion.json"
+rm -f "$DEST/layouts/Thousand-Sunny-Immersion.json" "$DEST/layouts/Thousand-Sunny-Immersion.png" "$DEST/layouts/.state/Thousand-Sunny-Immersion.json"
 say "World of Codecraft installed in $DEST"
 
 if [ "$INTEGRATIONS" = 1 ]; then
   # Claude Code: link the hook, then register it in ~/.claude/settings.json (see README)
   mkdir -p "$HOME/.claude/hooks"
-  ln -sfn "$REPO/integrations/claude-code/wocc-activity.py" "$HOME/.claude/hooks/wocc-activity.py"
-  say "Claude Code hook linked: ~/.claude/hooks/wocc-activity.py (register it in settings.json, see README)"
+  ln -sfn "$REPO/integrations/claude-code/sunny-activity.py" "$HOME/.claude/hooks/sunny-activity.py"
+  say "Claude Code hook linked: ~/.claude/hooks/sunny-activity.py (register it in settings.json, see README)"
   # OpenCode: plugins in ~/.config/opencode/plugins load by themselves
   if [ -d "$HOME/.config/opencode" ]; then
     mkdir -p "$HOME/.config/opencode/plugins"
-    ln -sfn "$REPO/integrations/opencode/wocc-activity.js" "$HOME/.config/opencode/plugins/wocc-activity.js"
-    say "OpenCode plugin linked: ~/.config/opencode/plugins/wocc-activity.js"
+    ln -sfn "$REPO/integrations/opencode/sunny-activity.js" "$HOME/.config/opencode/plugins/sunny-activity.js"
+    say "OpenCode plugin linked: ~/.config/opencode/plugins/sunny-activity.js"
   fi
 fi

@@ -7,7 +7,7 @@ import { h_flex } from "gpui-base";
 import { home, readTextFile, panes } from "herdr";
 import { t, tbl } from "./i18n.js";
 
-export const ART = "mods/world-of-codecraft/art";
+export const ART = "mods/thousand-sunny/art";
 export const TITLE = "Cinzel"; // Roman capitals, headings only (fonts/, OFL)
 export const UI = "Alegreya Sans"; // sturdy humanist text, everything else (fonts/, OFL)
 export const VILLAGE = "Valbrume";

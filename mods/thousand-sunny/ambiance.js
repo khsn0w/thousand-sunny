@@ -15,8 +15,8 @@ import { CREATURES } from "./creatures-data.js";
 import { FRONTS } from "./monde-data.js";
 import { t as tr } from "./i18n.js";
 
-const CRE = "mods/world-of-codecraft/art/creatures";
-const ART = "mods/world-of-codecraft/art";
+const CRE = "mods/thousand-sunny/art/creatures";
+const ART = "mods/thousand-sunny/art";
 const TICK = 1000;
 
 const day = (ph) => ph === "jour" || ph === "aube" || ph === "crepuscule";

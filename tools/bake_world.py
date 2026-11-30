@@ -15,7 +15,7 @@ import json, os, sys
 import numpy as np
 from PIL import Image
 
-MOD = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "mods", "world-of-codecraft")
+MOD = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "mods", "thousand-sunny")
 ART = os.environ.get("ART") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "village-art")
 os.chdir(ART)
 sys.path.insert(0, ART)

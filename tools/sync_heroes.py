@@ -15,7 +15,7 @@ import json, os, shutil, sys
 import numpy as np
 from PIL import Image
 
-MOD = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "mods", "world-of-codecraft")
+MOD = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "mods", "thousand-sunny")
 DEFAULT = "/private/tmp/claude-501/-Users-kevin/2580f5fa-13bc-4b93-bdc8-9d5b9f07275a/scratchpad/village-art/heroes/1"
 SRC = (sys.argv[1] if len(sys.argv) > 1 else None) or os.environ.get("HEROES") or DEFAULT
 OUT = os.path.join(MOD, "art", "heros")

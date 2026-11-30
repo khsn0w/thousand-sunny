@@ -42,7 +42,7 @@ export default class Fronton {
     };
     tick(cx);
     cx.timer.every(60_000, tick);
-    // ctrl-shift-i (KEYS.json): "world-of-codecraft.mode"
+    // ctrl-shift-i (KEYS.json): "thousand-sunny.mode"
     cx.spawn(async (cx) => { for (;;) { if ((await nextCommand()) === "mode") { setMode(!immersive()); cx.notify(); } } });
   }
 

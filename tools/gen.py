@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Pixel-art generator for the Valbrume village layout (mods/world-of-codecraft/art).
+"""Pixel-art generator for the Valbrume village layout (mods/thousand-sunny/art).
 Everything is drawn from rectangles on a pixel grid, outlined automatically, and
 written as crisp SVGs (one <rect> per run of same-colored pixels)."""
 import os, sys
 
-OUT = os.path.expanduser("~/.config/herdr-app/mods/world-of-codecraft/art")
+OUT = os.path.expanduser("~/.config/herdr-app/mods/thousand-sunny/art")
 os.makedirs(OUT, exist_ok=True)
 OUTLINE = "#1b1420"
 

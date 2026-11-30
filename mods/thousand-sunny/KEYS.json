@@ -1,5 +1,5 @@
 {
-  "layout:World-of-Codecraft": {
+  "layout:Thousand-Sunny": {
     "ctrl-shift-j": {
       "command": "layout.toggle",
       "args": {
@@ -12,6 +12,6 @@
         "id": "gauche"
       }
     },
-    "ctrl-shift-i": "world-of-codecraft.mode"
+    "ctrl-shift-i": "thousand-sunny.mode"
   }
 }
