@@ -96,6 +96,12 @@ export function addBounty(address, n) {
   map[address] = (map[address] ?? 0) + n;
   setShared(BOUNTY_KEY, map);
 }
+/** The name a wanted poster prints. */
+const FULL = {
+  luffy: "MONKEY·D·LUFFY", shanks: "SHANKS", bigmom: "CHARLOTTE LINLIN", kaido: "KAIDO", blackbeard: "MARSHALL·D·TEACH",
+  whitebeard: "EDWARD NEWGATE", law: "TRAFALGAR LAW", kid: "EUSTASS KID", buggy: "BUGGY", mihawk: "DRACULE MIHAWK", marine: "MARINE",
+};
+export const posterName = (key, fallback) => FULL[key] ?? String(fallback ?? "").toUpperCase();
 /** An agent's bounty in berries. */
 export const bountyOf = (address, key) => (BASE[key] ?? 0) + ((shared(BOUNTY_KEY) ?? {})[address] ?? 0) * 1_000_000;
 /** "3,000,000,000". */

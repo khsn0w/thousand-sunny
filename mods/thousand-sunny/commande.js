@@ -1,29 +1,26 @@
-// The command panel (left part of the bottom strip), drawn for place.js: a carved oak frame,
-// "Map of Valbrume" (the minimap from place.js, in a small iron frame), the « Animations »
-// toggle, and "Selected unit": the focused hero full-length in a gold portrait frame, name, class,
-// state gem, quest, and the Go / Next buttons. The isometric world itself stays in place.js.
+// The command panel (left of the map), drawn for place.js: the sea chart (minimap), the « Animations »
+// toggle, and the selected crew: its captain's bust, name, crew, program, state, voyage, Go / Next.
 
 import { div } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
 import { run } from "herdr";
 import { QUEST, heroDesc } from "./kit.js";
-import { gradient } from "./kit.js";
 import { t } from "./i18n.js";
-import { P, frame, frameT, bar, pic, txt, title, button, gem, mark, portraitCard, well } from "./ui.js";
+import { P, frame, frameT, txt, button, gem, mark, portraitCard, well, ico, title } from "./ui.js";
 
 const TONE = { blocked: P.blocked, done: P.done, working: P.working, idle: P.idle, garde: P.guard };
-export const MINI_INSET = 38; // the minimap is PANEL - 38 wide (frame 14 x 2 + iron frame 5 x 2)
+export const MINI_INSET = 26; // the minimap is PANEL - 26 wide (panel inset 10 x 2 + its own frame 3 x 2)
 
 function heading(text) {
-  return div().relative().flex_none().h(30).children(bar("bandeau"))
-    .child(div().absolute().left(24).right(24).top(0).bottom(0).flex().items_center().child(title(text, 16, P.goldHi)));
+  return h_flex().flex_none().h(22).px(2).gap(6).items_center()
+    .child(txt(String(text).toUpperCase(), 11, P.dim, 700)).child(div().flex_1().h(1).bg(P.line));
 }
 
 function card(sel) {
   if (!sel) {
     return v_flex().flex_1().items_center().justify_center().gap(4)
-      .child(txt(t("noUnit"), 16, P.muted, 700))
-      .child(txt(t("clickHero"), 14, P.dim, 700));
+      .child(txt(t("noUnit"), 14, P.muted, 600))
+      .child(txt(t("clickHero"), 12, P.dim, 500));
   }
   const { a, h } = sel;
   const st = a.status;
@@ -31,30 +28,29 @@ function card(sel) {
   return h_flex().flex_1().min_h(0).gap(8).px(2).pt(8).items_start()
     .child(portraitCard(h))
     .child(v_flex().flex_1().min_w(0).gap(3)
-      .child(title(h.name, 19, P.goldHi).truncate())
-      .child(txt(heroDesc(h), 15, P.cream, 700).truncate())
-      .child(txt(h.prog, 14, P.muted, 700).truncate())
-      .child(h_flex().gap(4).items_center().child(mark(st) ?? gem(st, true)).child(txt(word, 15, TONE[st] ?? P.idle, 800)))
-      .when(Boolean(a.tab_name), (el) => el.child(well(div().px(5).py(1).rounded(2), {}).child(txt(t("questTab", a.tab_name), 14, P.parch, 700).truncate())))
+      .child(title(h.name, 17, P.goldHi).truncate())
+      .child(txt(heroDesc(h), 13, P.cream, 600).truncate())
+      .child(txt(h.prog, 12, P.dim, 500).truncate())
+      .child(h_flex().gap(6).items_center().child(mark(st) ?? gem(st, true)).child(txt(word, 13, TONE[st] ?? P.idle, 700)))
+      .when(Boolean(a.tab_name), (el) => el.child(well(div().px(6).py(2), {}).child(txt(t("questTab", a.tab_name), 12, P.parch, 500).truncate())))
       .child(h_flex().gap(6).pt(4)
-        .child(button("aller", txt(t("go"), 15, P.cream, 800), () => (a.guard ? run("pane.focus", { pane: a.pane }) : run("agent.focus", { terminal: a.address })), { tip: t("goTip") }))
-        .child(button("suivant", [txt(t("next"), 15, P.cream, 800), pic("ic-suivant", 12, 10)], () => run("agent.next", {}), { tip: t("nextTip") }))));
+        .child(button("aller", txt(t("go"), 13, P.cream, 600), () => (a.guard ? run("pane.focus", { pane: a.pane }) : run("agent.focus", { terminal: a.address })), { tip: t("goTip") }))
+        .child(button("suivant", [txt(t("next"), 13, P.cream, 600), ico("next", 12, P.muted)], () => run("agent.next", {}), { tip: t("nextTip") }))));
 }
 
 /** The whole panel, `width` wide; `minimap` is place.js's minimap element. */
 /** The « Animations » toggle: on = animated heroes, walks, activity scenes and enemies; off = still images. */
 function toggle(anim) {
-  return button("animations", [gem(anim.on ? "working" : "idle", true), txt(t("animations"), 15, P.cream, 800), txt(anim.on ? t("yes") : t("no"), 15, anim.on ? P.working : P.muted, 800)],
+  return button("animations", [gem(anim.on ? "working" : "idle", true), txt(t("animations"), 13, P.cream, 600), txt(anim.on ? t("yes") : t("no"), 13, anim.on ? P.working : P.muted, 600)],
     anim.toggle, { tip: anim.on ? t("animOnTip") : t("animOffTip") }).w_full();
 }
 
 export function commandPanel(width, minimap, sel, anim = null) {
   const T = frameT("cadre");
-  return div().id("commande").relative().flex_none().w(width).h_full().bg(P.leather)
-      .child(gradient("#2b1e16", "#100b0a", 165))
+  return div().id("commande").relative().flex_none().w(width).h_full().bg(P.panel).rounded(12)
     .child(v_flex().absolute().left(T).right(T).top(T).bottom(T).gap(6)
       .child(heading(t("map")))
-      .child(div().relative().flex_none().self_start().p(5).bg("#0c0a0e").child(minimap).children(frame("fin")))
+      .child(div().relative().flex_none().self_start().p(3).rounded(8).overflow_hidden().bg(P.canvas).child(minimap).children(frame("fin")))
       .when(Boolean(anim), (el) => el.child(toggle(anim)))
       .child(heading(t("selected")))
       .child(card(sel)))

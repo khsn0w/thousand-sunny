@@ -11,6 +11,7 @@ rm -rf assets && mkdir -p assets && echo '{}' > assets/meta.json
 "$PY" sea.py                                 # the sea map: tiles, cut-outs, minimap, immersive bands
 "$PY" ships.py                               # the crews' ships, 4 headings
 "$PY" foes.py                                # sea foes, buoy, gulls, News Coo, sea life
+"$PY" busts.py                               # the captains as voxel busts (posters, cards, headers)
 cd ..
-"$PY" art/crew.py                            # captains' portraits, heros-data.js
+"$PY" art/crew.py                            # heros-data.js (ship sprite index, crew names)
 echo "art rebuilt"

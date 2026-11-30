@@ -409,11 +409,8 @@ def portraits(key, stand):
 
 
 def main():
-    """Portraits of every captain, then heros-data.js: the ships' sprite index (tools/village-art/ships.py) and CREW."""
-    if os.path.isdir(UI): shutil.rmtree(UI)
-    os.makedirs(UI)
-    for key in CREW:
-        portraits(key, draw(key, Pose()))
+    """heros-data.js: the ships' sprite index (tools/village-art/ships.py) and CREW."""
+    os.makedirs(UI, exist_ok=True)
     ships = os.path.join(HERE, '..', 'village-art', 'assets', 'ships.json')
     index = json.load(open(ships)) if os.path.exists(ships) else {}
     with open(os.path.join(MOD, 'heros-data.js'), 'w') as f:

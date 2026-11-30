@@ -680,8 +680,8 @@ def banners():
 
 # ------------------------------------------------------------------ wanted posters
 FONTS = os.path.join(HERE, '..', 'mods', 'thousand-sunny', 'fonts')
-POSTER = (110, 158)  # logical px
-PHOTO = (9, 30, 92, 62)  # x, y, w, h inside the poster
+POSTER = (116, 164)  # logical px
+PHOTO = (10, 34, 96, 66)  # x, y, w, h inside the poster
 
 
 def font(name, size):
@@ -712,7 +712,7 @@ def paper(w, h, seed=1, base=(230, 207, 152)):
     a[..., :3] = q
     a[..., 3] = 255
     torn = rng.random((h, w)) < 0.35
-    ragged = (edge < 1) & torn
+    ragged = (edge < 2) & torn
     a[ragged, 3] = 0
     for _ in range(3):  # stains
         cx, cy, r = rng.integers(10, w - 10), rng.integers(10, h - 10), rng.integers(5, 12)
@@ -724,31 +724,29 @@ def paper(w, h, seed=1, base=(230, 207, 152)):
 def posters():
     from PIL import ImageDraw as D_
     W_, H_ = POSTER
-    im = paper(W_, H_)
-    d = D_.Draw(im)
-    ink = (58, 36, 20, 255)
-    text_center(d, W_ / 2, 4, 'WANTED', font('Cinzel-Black.ttf', 19), ink)
-    x, y, w, h = PHOTO
-    d.rectangle([x - 2, y - 2, x + w + 1, y + h + 1], outline=ink, width=1)
-    d.rectangle([x, y, x + w - 1, y + h - 1], fill=(196, 172, 122, 255))
-    text_center(d, W_ / 2, 95, 'DEAD OR ALIVE', font('Cinzel-Black.ttf', 10), ink)
-    d.line([(12, 146), (W_ - 12, 146)], fill=(120, 90, 60, 255))
-    text_center(d, W_ / 2, 147, 'MARINE', font('Cinzel-Bold.ttf', 8), (120, 90, 60, 255))
-    save_im(im, 'affiche')
-    # hover / shown variants: a red pin on top
-    pin = im.copy(); dp = D_.Draw(pin)
-    dp.ellipse([W_ / 2 - 4, -1, W_ / 2 + 4, 7], fill=(200, 38, 46, 255), outline=(90, 16, 20, 255))
-    dp.point([(W_ / 2 - 2, 1)], fill=(255, 190, 180, 255))
-    save_im(pin, 'affiche-epinglee')
+    for name, seed in (('affiche', 1), ('affiche-epinglee', 1)):
+        im = paper(W_ * 2, H_ * 2, seed=seed, base=(231, 207, 160))
+        d = D_.Draw(im)
+        ink = (60, 42, 28, 255)
+        x, y, w, h = [v * 2 for v in PHOTO]
+        d.rectangle([x - 4, y - 4, x + w + 3, y + h + 3], outline=ink, width=3)
+        d.rectangle([x - 1, y - 1, x + w, y + h], outline=(120, 92, 60, 255), width=1)
+        d.rectangle([x, y, x + w - 1, y + h - 1], fill=(222, 202, 156, 255))
+        for k in range(h):  # a soft studio wash behind the bust
+            d.line([(x, y + k), (x + w - 1, y + k)], fill=(226 - k // 6, 206 - k // 6, 160 - k // 7, 255))
+        d.line([(24, (H_ - 13) * 2), ((W_ - 12) * 2, (H_ - 13) * 2)], fill=(140, 110, 76, 255), width=1)
+        if name == 'affiche-epinglee':
+            d.ellipse([W_ - 8, -2, W_ + 8, 14], fill=(200, 38, 46, 255), outline=(90, 16, 20, 255))
+        im.save(os.path.join(OUT, name + '.png'), optimize=True)
     # stamps, slanted
     for key, word, col in (('blocked', 'NEEDS YOU!', (200, 38, 46)), ('done', 'REPORT!', (40, 120, 60))):
-        f = font('Cinzel-Black.ttf', 13)
+        f = font('AlfaSlabOne-Regular.ttf', 13)
         tw = int(D_.Draw(Image.new('L', (1, 1))).textlength(word, font=f)) + 12
         st = Image.new('RGBA', (tw, 22), (0, 0, 0, 0)); ds = D_.Draw(st)
         ds.rectangle([0, 0, tw - 1, 21], outline=col + (230,), width=2)
         text_center(ds, tw / 2, 2, word, f, col + (230,))
         rng = np.random.default_rng(len(word))
-        a = np.array(st); holes = (rng.random(a.shape[:2]) < 0.12) & (a[..., 3] > 0); a[holes, 3] = 90
+        a = np.array(st); holes = (rng.random(a.shape[:2]) < 0.04) & (a[..., 3] > 0); a[holes, 3] = 140
         st = Image.fromarray(a).rotate(12, resample=Image.NEAREST, expand=True)
         save_im(st, f'tampon-{key}')
     # cork board tile, cropped by the board
@@ -762,8 +760,8 @@ def posters():
     a = np.round(a / 5) * 5
     Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), 'RGB').resize((cw * 2, ch * 2), Image.NEAREST).save(os.path.join(OUT, 'liege.png'), optimize=True)
     # the title lettering: bold yellow, thick dark-blue outline, a drop shadow
-    f = font('Cinzel-Black.ttf', 21)
-    word = 'THOUSAND SUNNY'
+    f = font('AlfaSlabOne-Regular.ttf', 20)
+    word = 'ONE PIECE'
     tw = int(D_.Draw(Image.new('L', (1, 1))).textlength(word, font=f)) + 12
     t = Image.new('RGBA', (tw, 34), (0, 0, 0, 0)); dt = D_.Draw(t)
     dt.text((6, 6), word, font=f, fill=(10, 16, 40, 200), stroke_width=3, stroke_fill=(10, 16, 40, 200))
@@ -883,7 +881,7 @@ def portraits():
 
 
 if __name__ == '__main__':
-    what = sys.argv[1:] or ['pieces', 'marks', 'gems', 'icons', 'banners', 'posters']
+    what = sys.argv[1:] or ['icons', 'posters']  # the old wood-and-rope pieces (pieces, marks, gems, banners) are no longer used
     for w in what: globals()[w]()
     mp = os.path.join(OUT, 'meta.json')
     old = json.load(open(mp)) if os.path.exists(mp) else {}

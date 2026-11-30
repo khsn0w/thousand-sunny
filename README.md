@@ -18,7 +18,7 @@ Line, its ship drawn on an isometric pixel-art sea map, its captain on a wanted 
   is logged, a push sends a News Coo flying, and each subagent is a small companion.
 - **The sea lives on its own.** A merchant ship sails by day, a Marine patrol with a lantern by night,
   gulls circle the islands, fish leap, and a whale surfaces at dawn.
-- **The board is a corkboard of wanted posters**, one per agent, grouped by island (space). Bounties
+- **The board pins a real-looking wanted poster per agent**, with its captain as a voxel bust, grouped by island (space). Bounties
   start at each captain's and grow by ฿1,000,000 per successful edit.
 - **Immersive mode** (header button or ctrl-shift-i) swaps the map and the terminal.
 - **Days and nights** follow your clock. French or English, picked from your system language.

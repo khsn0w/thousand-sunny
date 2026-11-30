@@ -1,14 +1,12 @@
-// The deck beam (top bar, window drag): oak with brass straps and bead. Left, the Jolly Roger and
-// the ship's name in a brass cartouche. Then the Crew plaque (agents at work / aboard). In the
-// middle, the island's flag and a log scroll with the island and voyage. On the right, the
-// waiting-crew button (click: go to the next one), the immersive switch and the ship's watch.
+// The header (window drag): the Jolly Roger and "ONE PIECE", the pirate crews at sea (one per agent, their
+// captains' faces), where the shown tab is (island › voyage), an alert when a crew waits, the immersive switch.
 
 import { div } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
 import { spaces, agents, run, props, layout, nextCommand, window as appWindow } from "herdr";
-import { VILLAGE, district, clip, heroOf, heroTitle, hourName, hhmm, isNight } from "./kit.js";
-import { P, DECO, TEXTE, bar, pic, txt, button, mark, banner } from "./ui.js";
-import { DEMO_SPACES } from "./demo.js";
+import { district, clip, heroOf, heroTitle } from "./kit.js";
+import { P, bar, pic, txt, button, mark, portrait } from "./ui.js";
+import { DEMO_SPACES, DEMO_AGENTS } from "./demo.js";
 import { t, detectLang } from "./i18n.js";
 
 // Immersive mode lives in the one layout: the big village (place-immersion) and the command panel
@@ -25,93 +23,64 @@ function setMode(on) {
   run("layout.resize", on ? { id: "arene", px: 400 } : { id: "arene", weight: 1 });
 }
 
-const PW = 136; // plaque width
-
 export default class Fronton {
   init(_p, cx) {
     detectLang(cx); // the system language, shared with every copy of the mod
-    this.now = new Date();
-    cx.timer.every(30_000, (cx) => { this.now = new Date(); cx.notify(); });
     // ctrl-shift-i (KEYS.json): "thousand-sunny.mode"
     cx.spawn(async (cx) => { for (;;) { if ((await nextCommand()) === "mode") { setMode(!immersive()); cx.notify(); } } });
   }
 
-  /** An ornate plaque: icon in its gold socket, the value, a caption. */
-  plaque(id, icon, main, sub, tip, warn) {
-    return div().id(id).relative().flex_none().w(PW).h(40).tooltip(tip)
-      .child(pic("plaque", PW, 40).absolute().left(0).top(0))
-      .child(div().absolute().left(4).top(4).w(32).h(32).flex().items_center().justify_center().child(icon))
-      .child(v_flex().absolute().left(42).top(4).bottom(4).right(8).justify_center().gap(0)
-        .child(txt(main, 18, warn ? P.blocked : P.cream, 800).line_height(1.05))
-        .when(Boolean(sub), (el) => el.child(txt(sub, 13, P.muted, 700).line_height(1.05).truncate())));
-  }
-
-  /** The immersive-mode switch: swaps the village (big) and the terminal (below), in the same layout. */
+  /** The immersive-mode switch: swaps the map (big) and the terminal (below), in the same layout. */
   mode() {
     const on = immersive();
-    return button("mode", txt(on ? t("workshop") : t("immersion"), 16, P.cream, 800),
-      () => setMode(!on),
-      { h: 28, tip: on ? t("workshopTip") : t("immersionTip") });
+    return button("mode", txt(on ? t("workshop") : t("immersion"), 13, P.cream, 600),
+      () => setMode(!on), { h: 28, tip: on ? t("workshopTip") : t("immersionTip") });
   }
 
   render(_cx) {
-    const sp = (props()?.demo ? DEMO_SPACES : spaces()).find((s) => s.active);
+    const demo = Boolean(props()?.demo);
+    const sp = (demo ? DEMO_SPACES : spaces()).find((s) => s.active);
     const tab = sp?.tabs.find((t) => t.active);
     const d = sp ? district(sp) : null;
-    const all = agents();
+    const all = demo ? DEMO_AGENTS : agents();
     const blocked = all.filter((a) => a.status === "blocked");
     const done = all.filter((a) => a.status === "done");
-    const busy = all.filter((a) => a.status === "working").length;
     const win = appWindow();
     const mac = (win?.platform ?? "macos") === "macos" && !win?.fullscreen;
-    const night = isNight(this.now);
 
     const waiting = blocked.length ? blocked : done;
     let alert = null;
     if (waiting.length) {
       const isB = blocked.length > 0;
-      const h = heroOf(waiting[0].address, waiting[0].program);
+      const h = heroOf(waiting[0].address, waiting[0].program, waiting[0].demoHero);
       alert = button("alerte", [
         mark(isB ? "blocked" : "done"),
-        txt(waiting.length > 1 ? t("waitingMany", waiting.length, isB) : t("waitingOne", h.name, isB), 16, isB ? P.goldHi : P.cream, 800),
-      ], () => run("agent.focus", { terminal: waiting[0].address }), {
-        face: isB ? "or" : "", h: 28,
-        tip: t("waitingTip", heroTitle(h), isB),
-      });
+        txt(waiting.length > 1 ? t("waitingMany", waiting.length, isB) : t("waitingOne", h.name, isB), 13, isB ? "#ffd8cc" : P.cream, 600),
+      ], () => run("agent.focus", { terminal: waiting[0].address }), { face: isB ? "or" : "", h: 28, tip: t("waitingTip", heroTitle(h), isB) });
     }
 
-    // the district's banner and the parchment scroll (flat vellum behind the text)
-    const scroll = d && h_flex().id("rouleau").tooltip(`${d.titre}${tab ? `\n${t("questTab", tab.name)}` : ""}`).flex_shrink(1).min_w(0).max_w(620).h(44).gap(4).items_center()
-      .child(div().flex_none().h(40).mt(2).child(banner(d)))
-      .child(div().relative().flex_shrink(1).min_w(0).h(34).pl(16).pr(16).flex().items_center().overflow_hidden()
-        .children(bar("rouleau"))
-        .child(h_flex().relative().min_w(0).gap(8).items_center()
-          .child(txt(tab ? d.num : `${d.num} · ${d.nom}`, 16, P.ink2, 800).flex_none())
-          .when(Boolean(tab), (e) => e
-            .child(txt("›", 16, P.inkSoft, 800).flex_none())
-            .child(txt(clip(tab.name, 44), 16, P.wax, 800).min_w(0).truncate()))));
+    // the crews at sea: their captains' faces, and how many crews sail
+    const crews = h_flex().id("equipages").flex_none().h(30).pl(4).pr(10).gap(6).items_center().rounded(15).bg(P.panel2)
+      .border_1().border_color(P.line).tooltip(t("heroesTip", all.length))
+      .child(h_flex().gap(2).children(all.slice(0, 5).map((a) => portrait(heroOf(a.address, a.program, a.demoHero), 22))))
+      .child(txt(t("crews", all.length), 13, P.cream, 600));
 
-    const hour = div().id("heure").relative().flex_none().w(170).h(40)
-      .tooltip(t("hourTip", hourName(this.now), night))
-      .child(pic("plaque-l", 170, 40).absolute().left(0).top(0))
-      .child(div().absolute().left(10).top(10).child(pic(night ? "ic-lune" : "ic-soleil", 20, 20)))
-      .child(h_flex().absolute().left(42).right(10).top(0).bottom(0).items_center().justify_between()
-        .child(txt(hourName(this.now), 16, P.parch, 700))
-        .child(txt(hhmm(this.now), 20, P.goldHi, 800)));
+    // where the shown tab is: island › voyage
+    const where = d && h_flex().id("cap").flex_shrink(1).min_w(0).max_w(560).h(30).px(12).gap(8).items_center().rounded(15)
+      .bg(P.panel2).border_1().border_color(P.line).tooltip(`${d.titre}${tab ? `\n${t("questTab", tab.name)}` : ""}`)
+      .child(div().size(8).flex_none().rounded_full().bg(d.color))
+      .child(txt(d.nom, 13, P.cream, 600).flex_none())
+      .when(Boolean(tab), (e) => e.child(txt("›", 13, P.dim, 600).flex_none()).child(txt(clip(tab.name, 48), 13, P.goldHi, 600).min_w(0).truncate()));
 
-    return div().id("fronton").size_full().relative().overflow_hidden().bg(P.well)
+    return div().id("fronton").size_full().relative().overflow_hidden()
       .children(bar("poutre"))
-      .child(h_flex().absolute().left(mac ? 84 : 10).right(10).top(0).h(44).gap(8).items_center()
-        // the Jolly Roger and the ship's name in bold yellow lettering
+      .child(h_flex().absolute().left(mac ? 84 : 12).right(12).top(0).bottom(0).gap(10).items_center()
         .child(h_flex().flex_none().gap(6).items_center()
-          .child(pic("blason", 30, 36))
-          .child(v_flex().gap(0)
-            .child(pic("titre", 234, 34))
-            .child(txt(t("villageOf", VILLAGE), 12, P.muted, 700).line_height(1.0).ml(6).mt(-4))))
-        .child(this.plaque("res-heros", pic("ic-heros", 26, 22), `${busy} / ${all.length}`, t("heroesAtWork"), t("heroesTip", busy, all.length)))
-        .child(div().flex_1().min_w(0).flex().justify_center().when(Boolean(scroll), (el) => el.child(scroll)))
+          .child(pic("blason", 26, 31))
+          .child(pic("titre", 132, 34)))
+        .child(crews)
+        .child(div().flex_1().min_w(0).flex().justify_center().when(Boolean(where), (el) => el.child(where)))
         .when(Boolean(alert), (el) => el.child(alert))
-        .child(this.mode())
-        .child(hour));
+        .child(this.mode()));
   }
 }

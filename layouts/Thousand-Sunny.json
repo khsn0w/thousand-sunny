@@ -8,14 +8,14 @@
   ],
   "theme": "Thousand-Sunny",
   "font": "JetBrains Mono",
-  "ui_font": "Alegreya Sans",
+  "ui_font": "Geist",
   "terminal_padding": [
     10,
     8
   ],
   "terminal_opacity": 1,
   "preview": "layouts/Thousand-Sunny.png",
-  "background": "#0a111c",
+  "background": "#0a1120",
   "padding": [
     0,
     0
@@ -60,7 +60,7 @@
               "size": {
                 "weight": 1
               },
-              "background": "#132034",
+              "background": "#0a1120",
               "content": {
                 "mod": "thousand-sunny",
                 "props": {
@@ -101,7 +101,7 @@
                   "immersion": true
                 }
               },
-              "background": "#0a111c",
+              "background": "#0a1120",
               "hidden": true
             },
             {
@@ -113,7 +113,7 @@
                   "id": "cadre-haut",
                   "type": "block",
                   "size": {
-                    "px": 14
+                    "px": 8
                   },
                   "content": {
                     "mod": "thousand-sunny",
@@ -132,7 +132,7 @@
                       "id": "cadre-gauche",
                       "type": "block",
                       "size": {
-                        "px": 14
+                        "px": 8
                       },
                       "content": {
                         "mod": "thousand-sunny",
@@ -146,7 +146,7 @@
                       "id": "main",
                       "type": "block",
                       "padding": 6,
-                      "background": "#0f1826",
+                      "background": "#0a1120",
                       "content": {
                         "tab": "active",
                         "pane": {
@@ -180,7 +180,7 @@
                       "id": "cadre-droite",
                       "type": "block",
                       "size": {
-                        "px": 14
+                        "px": 8
                       },
                       "content": {
                         "mod": "thousand-sunny",
@@ -196,7 +196,7 @@
                   "id": "cadre-bas",
                   "type": "block",
                   "size": {
-                    "px": 14
+                    "px": 8
                   },
                   "content": {
                     "mod": "thousand-sunny",
@@ -228,7 +228,7 @@
           "role": "place"
         }
       },
-      "background": "#0a111c"
+      "background": "#0a1120"
     }
   ]
 }

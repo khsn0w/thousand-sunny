@@ -1,151 +1,125 @@
-// World of Codecraft: the interface kit. Pixel-art pieces drawn by tools/ui.py (art/ui/),
-// composed here. Herdr has no 9-slice and no image tiling, so a frame is four corners plus
-// four long edge strips, each strip cropped (never stretched) by an overflow-hidden box: the
-// strips are uniform along their length, so they fit any size, crisp, with no seam.
+// Thousand Sunny: the interface kit. Flat, modern dark-navy panels with thin lines and rounded corners;
+// One Piece lives in the accents (the Jolly Roger, the yellow title, the wanted posters, berries).
+// frame / bar / rail keep their old call shapes so every block uses the same look.
 
-import { div, image } from "gpui-kit";
+import { div, image, svg } from "gpui-kit";
 import { h_flex } from "gpui-base";
 
 export const UIA = "mods/thousand-sunny/art/ui";
+const ICONS = "mods/thousand-sunny/art/icons";
 
-// fonts (OFL, in fonts/): Cinzel for titles, Alegreya Sans for everything you read
-export const DECO = "Cinzel Decorative";
-export const TITRE = "Cinzel";
-export const TEXTE = "Alegreya Sans";
+export const DECO = "Alfa Slab One"; // poster and title lettering (fonts/, OFL)
+export const TITRE = "Alfa Slab One";
+export const TEXTE = "Geist"; // ships with Herdr
 
-// the interface palette (same ramps as the art: warm lights, violet shadows)
 export const P = {
-  ink: "#0a0f18", night: "#0f1826", enamel: "#1c2a3e", enamelHi: "#26385a", leather: "#14202e", well: "#0c1420",
-  cream: "#f6ead0", parch: "#e9d9b4", muted: "#cdb98f", dim: "#9a8a72", faint: "#6f6252",
-  gold: "#f2c25a", goldHi: "#ffe39a", goldLo: "#b47a22", bronze: "#8a6334",
-  ink2: "#2e2016", inkSoft: "#5e4630", wax: "#9c2230",
-  working: "#6fdc78", blocked: "#ff6a52", done: "#f6c24a", idle: "#b9b1d2", guard: "#a8b4c4",
-};
-
-const META = {
-  cadre: { C: 34, t: 14, L: 2400 }, baguette: { C: 14, t: 14, L: 2400 },
-  fin: { C: 10, t: 5, L: 2400 }, "fin-or": { C: 10, t: 5, L: 2400 }, "fin-rubis": { C: 10, t: 5, L: 2400 },
-  poutre: { C: 24, H: 48, L: 3600 }, entete: { C: 16, H: 30, L: 2400 }, "entete-focus": { C: 16, H: 30, L: 2400 },
-  bandeau: { C: 20, H: 30, L: 2400 }, rouleau: { C: 14, H: 34, L: 2400 },
-  "btn-n": { C: 8, H: 28, L: 800 }, "btn-h": { C: 8, H: 28, L: 800 }, "btn-p": { C: 8, H: 28, L: 800 },
-  "btn-or-n": { C: 8, H: 28, L: 800 }, "btn-or-h": { C: 8, H: 28, L: 800 }, "btn-or-p": { C: 8, H: 28, L: 800 },
+  canvas: "#0a1120", panel: "#101a2c", panel2: "#16233a", panel3: "#1d2d48", line: "#22324d", lineHi: "#33496d",
+  cream: "#e9eef6", parch: "#dbe3ef", muted: "#9fb0c8", dim: "#6f819c", faint: "#46566f",
+  gold: "#f2c25a", goldHi: "#ffd76a", goldLo: "#b98a2c", bronze: "#8a6a34",
+  ink: "#0a0f18", night: "#0f1826", enamel: "#16233a", enamelHi: "#1d2d48", leather: "#101a2c", well: "#0a1120",
+  ink2: "#2e2016", inkSoft: "#5e4630", wax: "#d8423a",
+  working: "#4cc38a", blocked: "#ef5a4c", done: "#f2c25a", idle: "#8e9ab8", guard: "#7fa2d8",
 };
 
 export const art = (name) => `${UIA}/${name}.png`;
-/** A pixel-art image at its logical size. */
+/** An image at its logical size. */
 export const pic = (name, w, h) => image(art(name)).w(w).h(h).flex_none();
+/** A tinted line icon from art/icons. */
+export const ico = (name, size = 14, color = P.muted) => svg(`${ICONS}/${name}.svg`).size(size).flex_none().text_color(color);
 
-const crop = (name, w, h) => image(art(name)).absolute().left(0).top(0).w(w).h(h);
+const fill = () => div().absolute().left(0).top(0).size_full();
 
-/** The pieces of a frame, as absolute layers for a `.relative()` box. */
+/** A panel's frame: a thin line, rounded. `cadre` panels are inset by frameT. */
 export function frame(kind) {
-  const { C, t, L } = META[kind];
-  return [
-    div().absolute().left(C).right(C).top(0).h(t).overflow_hidden().child(crop(`${kind}-t`, L, t)),
-    div().absolute().left(C).right(C).bottom(0).h(t).overflow_hidden().child(crop(`${kind}-b`, L, t)),
-    div().absolute().top(C).bottom(C).left(0).w(t).overflow_hidden().child(crop(`${kind}-l`, t, L)),
-    div().absolute().top(C).bottom(C).right(0).w(t).overflow_hidden().child(crop(`${kind}-r`, t, L)),
-    image(art(`${kind}-tl`)).absolute().left(0).top(0).size(C),
-    image(art(`${kind}-tr`)).absolute().right(0).top(0).size(C),
-    image(art(`${kind}-bl`)).absolute().left(0).bottom(0).size(C),
-    image(art(`${kind}-br`)).absolute().right(0).bottom(0).size(C),
-  ];
+  const r = kind === "cadre" ? 12 : 8;
+  const col = kind === "fin-or" ? P.goldLo : kind === "fin-rubis" ? P.blocked : P.line;
+  return [fill().rounded(r).border_1().border_color(col)];
 }
-export const frameT = (kind) => META[kind].t;
+export const frameT = (kind) => (kind === "cadre" ? 10 : 2);
 
-/** The layers of a horizontal bar of any width: left cap, cropped middle, right cap. */
+/** The background layers of a bar of any width. */
 export function bar(kind) {
-  const { C, H, L } = META[kind];
-  return [
-    div().absolute().left(C).right(C).top(0).h(H).overflow_hidden().child(crop(`${kind}-m`, L, H)),
-    image(art(`${kind}-l`)).absolute().left(0).top(0).w(C).h(H),
-    image(art(`${kind}-r`)).absolute().right(0).top(0).w(C).h(H),
-  ];
+  if (kind === "poutre") return [fill().bg(P.canvas), div().absolute().left(0).right(0).bottom(0).h(1).bg(P.line)];
+  if (kind === "entete") return [fill().bg(P.panel), div().absolute().left(0).right(0).bottom(0).h(1).bg(P.line)];
+  if (kind === "entete-focus") return [fill().bg(P.panel2), div().absolute().left(0).right(0).bottom(0).h(2).bg(P.gold)];
+  if (kind === "rouleau") return [fill().bg(P.panel2).rounded(8).border_1().border_color(P.line)];
+  return [];
 }
 
-/** One rail of the frame around the terminals (a thin layout block on each side). */
+/** One side of the terminal's frame: canvas colour, a thin line on the inner edge. */
 export function rail(side) {
-  const k = "baguette", { C, t, L } = META[k];
-  if (side === "left" || side === "right") {
-    return div().size_full().relative().overflow_hidden().child(crop(`${k}-${side === "left" ? "l" : "r"}`, t, L));
-  }
-  const e = side === "top" ? "t" : "b";
-  return div().size_full().relative().overflow_hidden()
-    .child(div().absolute().left(C).right(C).top(0).h(t).overflow_hidden().child(crop(`${k}-${e}`, L, t)))
-    .child(image(art(`${k}-${e}l`)).absolute().left(0).top(0).size(C))
-    .child(image(art(`${k}-${e}r`)).absolute().right(0).top(0).size(C));
+  const line = div().absolute().bg(P.line);
+  const el = side === "left" ? line.right(0).top(0).bottom(0).w(1) : side === "right" ? line.left(0).top(0).bottom(0).w(1)
+    : side === "top" ? line.left(0).right(0).bottom(0).h(1) : line.left(0).right(0).top(0).h(1);
+  return div().size_full().relative().bg(P.canvas).child(el);
 }
 
 /** Text in the interface's faces. */
-export const txt = (s, size = 16, color = P.cream, weight = 700) =>
+export const txt = (s, size = 14, color = P.cream, weight = 600) =>
   div().font_family(TEXTE).font_weight(weight).text_size(size).text_color(color).child(String(s ?? ""));
-export const title = (s, size = 18, color = P.goldHi) =>
-  div().font_family(TITRE).font_weight(700).text_size(size).text_color(color).child(String(s ?? ""));
+export const title = (s, size = 16, color = P.goldHi) =>
+  div().font_family(TITRE).text_size(size).text_color(color).child(String(s ?? ""));
 
-/**
- * An embossed button: iron (or the gold-and-red alert face), lit edge on hover, pushed when
- * pressed. The hover layer holds the pressed image under the lit one; pressing hides the lit one.
- */
+/** A flat rounded button; face "or" is the red alert one. */
 export function button(id, content, onClick, { face = "", w = null, h = 28, tip = null, stopDrag = true } = {}) {
-  const f = face ? `btn-${face}-` : "btn-";
-  let el = h_flex().id(id).relative().flex_none().h(h).px(12).gap(6).items_center().justify_center().cursor_pointer();
+  const red = face === "or";
+  let el = h_flex().id(id).relative().flex_none().h(h).px(10).gap(6).items_center().justify_center().cursor_pointer().rounded(8)
+    .bg(red ? "#5a1c1c" : P.panel2).border_1().border_color(red ? P.blocked : P.line)
+    .hover((s) => s.bg(red ? "#6e2222" : P.panel3).border_color(red ? "#ff7a6a" : P.lineHi))
+    .active((s) => s.bg(red ? "#4a1616" : P.panel));
   if (w) el = el.w(w);
-  el = el
-    .child(div().absolute().left(0).top(0).size_full().children(bar(`${f}n`)))
-    .child(div().id(`${id}-survol`).absolute().left(0).top(0).size_full().opacity(0).hover((s) => s.opacity(1))
-      .child(div().absolute().left(0).top(0).size_full().children(bar(`${f}p`)))
-      .child(div().id(`${id}-lueur`).absolute().left(0).top(0).size_full().active((s) => s.opacity(0)).children(bar(`${f}h`))))
-    .child(h_flex().relative().gap(6).items_center().children(Array.isArray(content) ? content : [content]));
+  el = el.children(Array.isArray(content) ? content : [content]);
   if (stopDrag) el = el.on_mouse_down("left", (_e, cx) => cx.stop_propagation());
   if (tip) el = el.tooltip(tip);
   return el.on_click(onClick);
 }
 
-/** A square iron icon button (pane controls), 24 x 22. */
+/** A square icon button (pane controls). */
 export function iconButton(id, icon, onClick, tip, danger) {
-  return div().id(id).relative().flex_none().w(24).h(22).cursor_pointer()
+  const name = { "split-r": "split-r", "split-d": "split-d", zoom: "zoom", close: "close" }[icon] ?? icon;
+  return div().id(id).flex_none().size(24).rounded(6).flex().items_center().justify_center().cursor_pointer()
+    .hover((s) => s.bg(danger ? "#5a1c1c" : P.panel3))
     .on_mouse_down("left", (_e, cx) => cx.stop_propagation())
     .tooltip(tip)
-    .child(pic("bouton-n", 24, 22).absolute().left(0).top(0))
-    .child(div().id(`${id}-survol`).absolute().left(0).top(0).size_full().opacity(0).hover((s) => s.opacity(1))
-      .child(pic("bouton-p", 24, 22).absolute().left(0).top(0))
-      .child(div().id(`${id}-lueur`).absolute().left(0).top(0).size_full().active((s) => s.opacity(0)).child(pic("bouton-h", 24, 22))))
-    .child(pic(`ic-${icon}`, 13, 11).absolute().left(danger ? 6 : 5).top(5))
+    .child(ico(name, 14, danger ? "#ff8a7a" : P.muted))
     .on_click(onClick);
 }
 
-/** A status gem (working emerald, blocked ruby, done topaz, idle moonstone); blocked flashes. */
+const DOT = { working: P.working, blocked: P.blocked, done: P.done, idle: P.idle };
+/** A state dot; blocked flashes. */
 export function gem(st, small = false) {
-  const s = small ? 15 : 18;
-  if (!["working", "blocked", "done", "idle"].includes(st)) return div().size(s).flex_none();
-  let g = pic(`gemme-${st}${small ? "-s" : ""}`, s, s);
+  const s = small ? 8 : 10;
+  if (!DOT[st]) return div().size(s).flex_none();
+  let g = div().size(s).flex_none().rounded_full().bg(DOT[st]);
   if (st === "blocked") g = g.loop("opacity", { from: 0.35, to: 1, period: 520 });
   if (st === "done") g = g.loop("opacity", { from: 0.7, to: 1, period: 1400 });
   return g;
 }
 
-/** The quest mark: a flashing yellow "!" (blocked) or a glowing gold "?" (done). */
+/** The "!" (blocked, flashing) or "?" (done) mark. */
 export function mark(st) {
-  if (st === "blocked") return pic("marque-quete", 9, 16).loop("opacity", { from: 0.3, to: 1, period: 520 });
-  if (st === "done") return pic("marque-rendu", 11, 16).loop("opacity", { from: 0.65, to: 1, period: 1400 });
-  return null;
+  if (st !== "blocked" && st !== "done") return null;
+  const b = st === "blocked";
+  let m = div().flex_none().size(16).rounded_full().bg(b ? P.blocked : P.done).flex().items_center().justify_center()
+    .child(div().font_family(TITRE).text_size(11).text_color(P.ink).child(b ? "!" : "?"));
+  return b ? m.loop("opacity", { from: 0.35, to: 1, period: 520 }) : m;
 }
 
-const CLOTH = ["#7a1f2b", "#2f4a7a", "#2f6b4a", "#6b3a8a", "#8a5a1f", "#1f6b6b", "#8a2f5a", "#4a5a2f"];
-/** A district's banner: cloth in its colour, its charge in gold (26 x 40). */
-export const banner = (d, scale = 1) =>
-  pic(`banniere-${Math.max(0, CLOTH.indexOf(d.color))}-${d.charge}`, 26 * scale, 40 * scale);
+/** A captain's round portrait (the voxel bust, head and shoulders). */
+export const portrait = (h, size = 22) =>
+  div().flex_none().size(size).rounded_full().overflow_hidden().bg("#d9c69a").border_1().border_color(P.goldLo)
+    .child(image(art(`heros/${h.key}-buste`)).w(size).h(size * 1.15).mt(Math.round(size * 0.02)));
 
-/** A hero's framed portrait: 22 (lists) or 26 (pane headers). */
-export const portrait = (h, size = 22) => pic(`heros/${h.key}-p${size === 26 ? 26 : 22}`, size === 26 ? 26 : 22, size === 26 ? 26 : 22);
-/** A hero full-length in a gold frame (66 x 98), for the unit card. */
-export const portraitCard = (h) => pic(`heros/${h.key}-carte`, 66, 98);
+/** A captain full bust in a rounded card, for the crew card (66 x 98 box kept). */
+export const portraitCard = (h) =>
+  div().flex_none().w(76).h(88).rounded(10).overflow_hidden().border_1().border_color(P.line)
+    .bg("#d9c69a").flex().items_end().justify_center()
+    .child(image(art(`heros/${h.key}-buste`)).w(72).h(80));
 
-/** A flat enamel well behind text: no texture, a lit lower edge and a dark upper one (inset). */
-export function well(el, { bg = P.enamel, dark = "#0c080c", lit = "#4a3a2e" } = {}) {
-  return el.relative().bg(bg)
-    .child(div().absolute().left(0).right(0).top(0).h(1).bg(dark))
-    .child(div().absolute().left(0).top(0).bottom(0).w(1).bg(dark))
-    .child(div().absolute().left(0).right(0).bottom(0).h(1).bg(lit))
-    .child(div().absolute().right(0).top(0).bottom(0).w(1).bg(lit));
+/** A flat rounded well behind text. */
+export function well(el, { bg = P.panel2 } = {}) {
+  return el.relative().bg(bg).rounded(6).border_1().border_color(P.line);
 }
+
+/** An island's (space's) flag: kept as a small coloured dot in the new look. */
+export const banner = (d, scale = 1) => div().flex_none().size(10 * scale).rounded_full().bg(d.color);
