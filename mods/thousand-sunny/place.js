@@ -35,10 +35,12 @@ const SHIP_LIFE = false; // gulls, fish and the night watch: off until ambiance.
 const ONLY_SELECTED = false; // if CPU is too high: frame-animate only the selected unit
 
 const RECRUIT = {
-  atelier: { argv: ["claude"], get what() { return tr("recruit").atelier; } },
-  barre: { argv: null, get what() { return tr("recruit").barre; } },
+  sabaody: { argv: ["claude"], get what() { return tr("recruit").sabaody; } },
+  marine: { argv: null, get what() { return tr("recruit").marine; } },
 };
 const placeName = (h) => BUILDINGS[h.home]?.nom ?? market();
+/** The island a working scene sails to (reading: Ohara, tests: Kuraigana, compacting: Skypiea). */
+const ISLAND_OF = { eclaire: "ohara", test: "kuraigana", medite: "skypiea" };
 
 // ------------------------------------------------------------------ the walk graph
 
@@ -169,9 +171,8 @@ export default class Place {
     const goals = new Map();
     const want = list.map((a) => {
       const h = heroOf(a.address, a.program, a.demoHero);
-      const scout = a.status === "working" && this.act.scene(a.address) === "eclaire" && LISIERE[h.home];
-      const group = a.status === "idle" ? "repos" : scout ? "vigie" : h.home;
-      return { a, h, group, spots: group === "repos" ? REST : scout ? LISIERE[h.home] : SPOTS[group] };
+      const group = a.status === "idle" ? "repos" : a.status === "working" ? (ISLAND_OF[this.act.scene(a.address)] ?? h.home) : h.home;
+      return { a, h, group, spots: group === "repos" ? REST : SPOTS[group] ?? SPOTS.mer };
     });
     // keep a unit on its current spot when it stays in the same group (no shuffling)
     for (const u of want) {

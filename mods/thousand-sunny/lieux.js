@@ -1,67 +1,50 @@
-// Where things are on the ship (art/monde, 3000x400 logical px, drawn by tools/art/ship.py).
-// Three floors: the crow's nest (feet y 78), the top deck (228) and the lower deck rooms (344).
-// Hand-edited: crew spots per station (feet points), the lawn where idle crew rest, the walk graph
-// (decks, stairs, mast ladder), room hit boxes (tooltip, double-click to recruit), chimney and glows.
+// Where things are on the sea map (art/monde, 3000x400 logical px, baked by tools/village-art/sea.py).
+// Hand-edited: where ships anchor at each island (keel points), the sea lanes they sail (a graph whose
+// polylines share exact vertices where they meet), island hit boxes (tooltip, double-click to recruit)
+// and the night glows.
 
 import { t } from "./i18n.js";
 
-const DECK = 228;
-const LOW = 344;
-const NEST_Y = 78;
-
-/** The crow's nest: scouts (reading, searching) climb here. */
-export const NEST = [[1402, NEST_Y], [1488, NEST_Y], [1384, NEST_Y]];
-
-/** Feet points where crew stand while working / blocked / done at each station (first free wins). */
+/** Anchor points per island (first free wins). `mer` is the open-sea battle lane where crews work. */
 export const SPOTS = {
-  proue: [[420, DECK], [500, DECK], [580, DECK], [660, DECK], [740, DECK]], // front deck, by the figurehead
-  vigie: NEST, // crow's nest and gym
-  barre: [[1990, DECK], [1940, DECK], [1890, DECK], [1840, DECK]], // helm
-  cuisine: [[640, LOW], [720, LOW], [800, LOW], [880, LOW], [580, LOW]], // galley
-  bibliotheque: [[1000, LOW], [1080, LOW], [1280, LOW], [1140, LOW]], // library
-  atelier: [[1400, LOW], [1480, LOW], [1560, LOW], [1640, LOW], [1720, LOW]], // workshop
-  aquarium: [[1880, LOW], [1960, LOW], [2040, LOW], [2120, LOW], [2200, LOW], [2280, LOW]], // aquarium bar
+  mer: [[1720, 250], [1840, 300], [1960, 245], [1760, 370], [1900, 375], [2050, 320], [1640, 300]], // open sea: editing, commands
+  ohara: [[1300, 360], [1550, 365], [1580, 255], [1270, 250]], // reading, searching
+  kuraigana: [[2150, 305], [2340, 320], [2420, 245], [2110, 230]], // tests
+  skypiea: [[2600, 330], [2790, 335], [2880, 260], [2570, 250]], // compacting
+  marine: [[990, 250], [1100, 265], [1180, 225], [900, 215]], // shells: Marine patrol on guard
 };
 
-/** Scout spots per station: every station sends its scouts up the mast. */
-export const LISIERE = Object.fromEntries(Object.keys(SPOTS).map((k) => [k, NEST]));
+/** Scouts sail to Ohara whatever their home. */
+export const LISIERE = new Proxy({}, { get: () => SPOTS.ohara });
 
-/** The lawn deck: idle crew lie here. FIRE is its centre (kept for the glow table). */
-export const FIRE = [1200, DECK];
-export const REST = [[1000, DECK], [1100, DECK], [1300, DECK], [1560, DECK], [1640, DECK], [900, DECK], [1720, DECK], [800, DECK], [1200, DECK], [1400, DECK]];
+/** Sabaody: idle crews lie at anchor round the mangroves. FIRE is its centre (kept for the glow table). */
+export const FIRE = [300, 290];
+export const REST = [[180, 345], [280, 375], [380, 360], [130, 270], [410, 260], [210, 215], [90, 330], [340, 210]];
 
-/** The walk graph: polylines sharing exact vertices where they meet. */
+/** The sea lanes: one long lane, through the Red Line's sea gate, and short legs off it. */
 export const PATHS = [
-  [[300, DECK], [1190, DECK], [1490, DECK], [2110, DECK]], // top deck
-  [[560, LOW], [1210, LOW], [2300, LOW]], // lower deck
-  [[1190, DECK], [1210, LOW]], // hatch stairs
-  [[1490, DECK], [1446, NEST_Y]], // shrouds up the mast
-  [[1380, NEST_Y], [1446, NEST_Y], [1510, NEST_Y]], // crow's nest
+  [[60, 330], [300, 335], [470, 320], [640, 300], [800, 292], [960, 300], [1200, 320], [1650, 320], [2050, 320], [2500, 320], [2950, 320]],
 ];
 
-const room = (key, box) => ({ get nom() { return t("building")[key]; }, box });
-/** Room hit boxes [x, y, w, h] and names (in the current language). */
+const isle = (key, box) => ({ get nom() { return t("building")[key]; }, box });
+/** Island hit boxes [x, y, w, h] and names (in the current language). */
 export const BUILDINGS = {
-  proue: room("proue", [160, 110, 150, 150]),
-  vigie: room("vigie", [1360, 40, 170, 50]),
-  barre: room("barre", [1960, 150, 110, 80]),
-  cuisine: room("cuisine", [540, 252, 400, 100]),
-  bibliotheque: room("bibliotheque", [940, 252, 380, 100]),
-  atelier: room("atelier", [1320, 252, 480, 100]),
-  aquarium: room("aquarium", [1800, 252, 520, 100]),
-  cabine: room("cabine", [2132, 132, 548, 104]),
+  sabaody: isle("sabaody", [170, 60, 260, 230]),
+  redline: isle("redline", [520, 0, 600, 240]),
+  marine: isle("marine", [980, 40, 200, 150]),
+  ohara: isle("ohara", [1340, 70, 320, 230]),
+  kuraigana: isle("kuraigana", [2150, 70, 220, 170]),
+  skypiea: isle("skypiea", [2590, 100, 250, 160]),
 };
-/** The open deck's name in the current language. */
+/** The open sea's name in the current language. */
 export const market = () => t("market");
 
 /** Chimney tops (smoke) and live glows [x, y, size, color, period] (night only unless always). */
-export const SMOKE = [[804, 176]];
+export const SMOKE = [];
 export const GLOWS = [
-  { at: [598, 324], size: 70, color: "#ff8a2b", period: 650, always: true }, // galley stove
-  { at: [2166, 160], size: 50, color: "#ffd27a", period: 1800 }, // cabin lantern
-  { at: [2060, 290], size: 120, color: "#5ab8ff", period: 2600 }, // aquarium
-  { at: [2192, 184], size: 34, color: "#ffd27a", period: 2000 },
-  { at: [2312, 184], size: 34, color: "#ffd27a", period: 2200 },
-  { at: [2432, 184], size: 34, color: "#ffd27a", period: 2100 },
-  { at: [2552, 184], size: 34, color: "#ffd27a", period: 2300 },
+  { at: [1086, 78], size: 60, color: "#ffd27a", period: 2400 }, // Marine lighthouse
+  { at: [1440, 160], size: 70, color: "#ffcf6a", period: 2800 }, // Ohara's windows
+  { at: [2250, 120], size: 60, color: "#ffcf6a", period: 2600 }, // Kuraigana's castle
+  { at: [2700, 150], size: 120, color: "#fff4c0", period: 3200, always: true }, // Skypiea's glow
+  { at: [700, 40], size: 90, color: "#ffe28a", period: 3000 }, // Mary Geoise
 ];

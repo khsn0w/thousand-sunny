@@ -18,56 +18,56 @@ export const CREW = {
  "luffy": {
   "name": "Luffy",
   "role": "Captain",
-  "home": "proue"
+  "home": "mer"
  },
  "zoro": {
   "name": "Zoro",
   "role": "Swordsman",
-  "home": "vigie"
+  "home": "mer"
  },
  "nami": {
   "name": "Nami",
   "role": "Navigator",
-  "home": "barre"
+  "home": "mer"
  },
  "usopp": {
   "name": "Usopp",
   "role": "Sniper",
-  "home": "atelier"
+  "home": "mer"
  },
  "sanji": {
   "name": "Sanji",
   "role": "Cook",
-  "home": "cuisine"
+  "home": "mer"
  },
  "chopper": {
   "name": "Chopper",
   "role": "Doctor",
-  "home": "bibliotheque"
+  "home": "mer"
  },
  "robin": {
   "name": "Robin",
   "role": "Archaeologist",
-  "home": "bibliotheque"
+  "home": "mer"
  },
  "franky": {
   "name": "Franky",
   "role": "Shipwright",
-  "home": "atelier"
+  "home": "mer"
  },
  "brook": {
   "name": "Brook",
   "role": "Musician",
-  "home": "aquarium"
+  "home": "mer"
  },
  "jinbe": {
   "name": "Jinbe",
   "role": "Helmsman",
-  "home": "barre"
+  "home": "mer"
  },
  "deckhand": {
   "name": "Deckhand",
   "role": "Deckhand",
-  "home": "proue"
+  "home": "marine"
  }
 };
