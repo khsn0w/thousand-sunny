@@ -33,7 +33,7 @@ function card(sel) {
       .child(txt(h.prog, 12, P.dim, 500).truncate())
       .child(h_flex().gap(6).items_center().child(mark(st) ?? gem(st, true)).child(txt(word, 13, TONE[st] ?? P.idle, 700)))
       .when(Boolean(a.tab_name), (el) => el.child(well(div().px(6).py(2), {}).child(txt(t("questTab", a.tab_name), 12, P.parch, 500).truncate())))
-      .child(h_flex().gap(6).pt(4)
+      .child(h_flex().flex_wrap().gap(6).pt(4)
         .child(button("aller", txt(t("go"), 13, P.cream, 600), () => (a.guard ? run("pane.focus", { pane: a.pane }) : run("agent.focus", { terminal: a.address })), { tip: t("goTip") }))
         .child(button("suivant", [txt(t("next"), 13, P.cream, 600), ico("next", 12, P.muted)], () => run("agent.next", {}), { tip: t("nextTip") }))));
 }
@@ -50,7 +50,7 @@ export function commandPanel(width, minimap, sel, anim = null) {
   return div().id("commande").relative().flex_none().w(width).h_full().bg(P.panel).rounded(12)
     .child(v_flex().absolute().left(T).right(T).top(T).bottom(T).gap(6)
       .child(heading(t("map")))
-      .child(div().relative().flex_none().self_start().p(3).rounded(8).overflow_hidden().bg(P.canvas).child(minimap).children(frame("fin")))
+      .child(div().relative().flex_none().w_full().p(3).rounded(8).overflow_hidden().bg(P.canvas).flex().justify_center().child(minimap).children(frame("fin")))
       .when(Boolean(anim), (el) => el.child(toggle(anim)))
       .child(heading(t("selected")))
       .child(card(sel)))
@@ -61,7 +61,7 @@ export function commandPanel(width, minimap, sel, anim = null) {
 
 import { image } from "gpui-kit";
 import { agents, focused, shared, setShared, props } from "herdr";
-import { heroOf, guards, C as KC } from "./kit.js";
+import { heroOf, guards, boardWidth, C as KC } from "./kit.js";
 import { DEMO_SELECTED } from "./demo.js";
 import { WORLD } from "./monde-data.js";
 
@@ -102,8 +102,8 @@ export class Commande {
 
   render() {
     const on = shared("sunny.anim") !== false;
+    this.w = boardWidth();
     return div().id("commande-bloc").size_full()
-      .on_size_change((s, cx) => { if (Math.abs(s.width - this.w) > 2) { this.w = s.width; cx.notify(); } })
       .child(commandPanel(this.w, this.minimap(), this.selected(), { on, toggle: () => setShared("sunny.anim", !on) }));
   }
 }

@@ -14,7 +14,7 @@
 import { div, image } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
 import { agents, spaces, run, setAgentOrder, props, focused, layout, shared, setShared } from "herdr";
-import { UI, C, hash, clip, heroOf, heroTitle, guards, QUEST, sky, stop, assignCrew } from "./kit.js";
+import { UI, C, hash, clip, heroOf, heroTitle, guards, QUEST, sky, stop, assignCrew, boardWidth } from "./kit.js";
 import { WORLD, TILES, FRONTS } from "./monde-data.js";
 import { HEROES } from "./heros-data.js";
 import { SPOTS, REST, PATHS, BUILDINGS, market, SMOKE, GLOWS, LISIERE } from "./lieux.js";
@@ -27,7 +27,7 @@ import { EXT } from "./terre-data.js";
 
 const ART = "mods/thousand-sunny/art";
 const MONDE = `${ART}/monde`;
-const PANEL = 262; // command panel width (lines up with the quest board)
+const GUTTER = 6; // the row padding left of the board: the panel starts there so both line up
 const RANK = { blocked: 0, done: 1, working: 2, idle: 3, garde: 4 };
 const LOG_KEY = "sunny.chronicle";
 const TICK = 100; // ms: the shared frame timer (10 fps)
@@ -385,7 +385,7 @@ export default class Place {
   }
 
   minimap(units, vw) {
-    const mw = PANEL - MINI_INSET, k = mw / WORLD.w, mh = Math.round(WORLD.h * k);
+    const mw = boardWidth() - MINI_INSET, k = mw / WORLD.w, mh = Math.round(WORLD.h * k);
     const col = { blocked: C.quest, done: C.gold, working: "#7dff6a", idle: "#cfc8da", garde: "#9aa4b1" };
     const view = (vw / WORLD.w) * mw;
     const vx = (this.cam(vw) / WORLD.w) * mw;
@@ -489,7 +489,7 @@ export default class Place {
     const sel = units.find((u) => u.a.address === (f?.agent ?? f?.terminal)) ?? units.find((u) => u.a.focused) ?? null;
     // immersive layout: the command panel is its own block (role "commande"), the village takes the full width
     const imm = Boolean(props()?.immersion);
-    const vw = Math.max(200, this.w - (imm ? 0 : PANEL));
+    const vw = Math.max(200, this.w - (imm ? 0 : boardWidth() + GUTTER * 2));
     if (imm) this.bridge(units, vw);
     if (sel && sel.a.address !== this.lastFocus) {
       this.lastFocus = sel.a.address;
@@ -550,9 +550,9 @@ export default class Place {
       .children(things.map((th) => th.el))
       .children(this.smoke());
 
-    const panel = imm ? null : commandPanel(PANEL, this.minimap(units, vw), sel, { on: this.live, toggle: () => setShared("sunny.anim", !this.live) });
+    const panel = imm ? null : div().flex_none().h_full().pl(GUTTER).pr(GUTTER).py(GUTTER).child(commandPanel(boardWidth(), this.minimap(units, vw), sel, { on: this.live, toggle: () => setShared("sunny.anim", !this.live) }));
 
-    return h_flex().id("place").size_full().bg(C.slate)
+    return h_flex().id("place").size_full().bg("#0a1120")
       .on_size_change((s, cx) => {
         if (Math.abs(s.width - this.w) > 10 || s.height !== this.h) { this.w = s.width; this.h = s.height; cx.notify(); }
       })

@@ -4,7 +4,7 @@
 
 import { div, image, svg, PathBuilder, Background } from "gpui-kit";
 import { h_flex } from "gpui-base";
-import { home, readTextFile, panes, shared, setShared } from "herdr";
+import { home, readTextFile, panes, shared, setShared, layout } from "herdr";
 import { CREW } from "./heros-data.js";
 import { t, tbl } from "./i18n.js";
 
@@ -215,3 +215,9 @@ export function questMark(st, size = 14) {
 }
 
 export const stop = (_e, cx) => cx.stop_propagation();
+
+const nodeOf = (n, id) => (!n || typeof n !== "object" ? null : n.id === id ? n : (n.children ?? []).map((c) => nodeOf(c, id)).find(Boolean) ?? null);
+/** The left column's width as the person last sized it (the board and the command panel line up on it). */
+export function boardWidth() {
+  try { return Math.round(nodeOf(layout(), "gauche")?.size?.px ?? 262); } catch { return 262; }
+}
