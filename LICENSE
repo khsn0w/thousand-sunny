@@ -32,4 +32,5 @@ files next to them.
 
 Thousand Sunny is an unofficial, non-commercial fan project. One Piece, its characters and
 the Thousand Sunny belong to Eiichiro Oda, Shueisha and Toei Animation. This project is not
-affiliated with or endorsed by them. All art in this repository is drawn by its own scripts.
+affiliated with or endorsed by them. The map, ships, captains and interface are drawn by the scripts in
+tools/; a few small icons come from World of Codecraft.
