@@ -1,4 +1,4 @@
-# World of One Piece
+# One Piece
 
 A One Piece layout for Herdr. Every coding agent is a pirate crew: its ship sails an isometric
 pixel-art sea (Sabaody, the Red Line with Mary Geoise, a Marine base, Ohara, Kuraigana, Skypiea) and
@@ -7,7 +7,7 @@ sea while editing, Ohara's library while reading, cannon practice at Kuraigana f
 when idle. To cross the Red Line they coat in a bubble and dive past Fishman Island. Unofficial,
 non-commercial fan project, forked from World of Codecraft (kevinpardo/world-of-codecraft).
 
-![World of One Piece](preview.png)
+![One Piece](preview.png)
 
 ## What you see
 
