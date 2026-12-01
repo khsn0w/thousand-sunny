@@ -1,4 +1,4 @@
-# Thousand Sunny
+# World of One Piece
 
 A One Piece layout for [Herdr](https://herdr.dev). Each coding agent is a pirate crew sailing the Grand
 Line, its ship drawn on an isometric pixel-art sea map, its captain on a wanted poster.
